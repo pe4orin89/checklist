@@ -504,8 +504,10 @@
     "Основная задача снова открыта": ["Parent task reopened", "Tâche principale rouverte", "Tarea principal reabierta", "Hauptaufgabe wieder geöffnet"],
     "Приостановить и подзадачи?": ["Pause subtasks too?", "Mettre aussi les sous-tâches en pause ?", "¿Pausar también las subtareas?", "Auch Unteraufgaben pausieren?"],
     "Возобновить и подзадачи?": ["Resume subtasks too?", "Reprendre aussi les sous-tâches ?", "¿Reanudar también las subtareas?", "Auch Unteraufgaben fortsetzen?"],
+    "Отменить и подзадачи?": ["Cancel subtasks too?", "Annuler aussi les sous-tâches ?", "¿Cancelar también las subtareas?", "Auch Unteraufgaben abbrechen?"],
     "Можно поставить на паузу оставшиеся подзадачи ({count}).": ["You can pause the remaining subtasks ({count}).", "Vous pouvez mettre en pause les sous-tâches restantes ({count}).", "Puedes pausar las subtareas pendientes ({count}).", "Du kannst die verbleibenden Unteraufgaben pausieren ({count})."],
     "Подзадачам на паузе можно вернуть прежние статусы ({count}).": ["Restore the previous status of each affected subtask ({count}).", "Rétablissez le statut précédent des sous-tâches concernées ({count}).", "Restaura el estado anterior de las subtareas afectadas ({count}).", "Stelle den früheren Status der betroffenen Unteraufgaben wieder her ({count})."],
+    "При отмене вместе с основной открытые подзадачи получат ту же причину отмены ({count}).": ["If canceled with the parent, the open subtasks will use the same cancellation reason ({count}).", "Si elles sont annulées avec la tâche principale, les sous-tâches ouvertes auront le même motif d’annulation ({count}).", "Si se cancelan junto con la tarea principal, las subtareas abiertas tendrán el mismo motivo de cancelación ({count}).", "Bei einem gemeinsamen Abbruch erhalten die offenen Unteraufgaben denselben Abbruchgrund ({count})."],
     "Только основную": ["Parent task only", "Tâche principale seule", "Solo la tarea principal", "Nur Hauptaufgabe"],
     "Основную и подзадачи": ["Parent and subtasks", "Tâche et sous-tâches", "Tarea y subtareas", "Haupt- und Unteraufgaben"],
     "Без направления": ["No workstream", "Sans volet", "Sin área", "Ohne Bereich"],
@@ -829,6 +831,11 @@
       paused: "Приостановлена", done: "Выполнена", canceled: "Отменена"
     };
     const pausableStatuses = ["todo", "working", "clarifying"];
+    const subtaskPrompts = {
+      pause: ["Приостановить и подзадачи?", "Можно поставить на паузу оставшиеся подзадачи ({count})."],
+      resume: ["Возобновить и подзадачи?", "Подзадачам на паузе можно вернуть прежние статусы ({count})."],
+      cancel: ["Отменить и подзадачи?", "При отмене вместе с основной открытые подзадачи получат ту же причину отмены ({count})."]
+    };
     const reminderTriggers = { fixed: "В выбранную дату", before: "До срока", due: "В день срока", after: "После срока" };
     const reminderCadences = { once: "Один раз", daily: "Каждый день", interval: "Раз в несколько дней", weekly: "Каждую неделю" };
     const reminderUnits = { days: ["день", "дня", "дней"], hours: ["час", "часа", "часов"], minutes: ["минуту", "минуты", "минут"] };
@@ -2535,29 +2542,27 @@
       </form>`);
     }
 
-    function subtaskPauseChange(task, status) {
+    function subtaskStatusChange(task, status) {
       if (task.completedAt || task.status === status) return null;
+      if (status === "canceled") return { kind: "cancel", affected: openSubtasks(task) };
       if (status === "paused") {
-        return { pausing: true, affected: openSubtasks(task).filter(child => pausableStatuses.includes(child.status)) };
+        return { kind: "pause", affected: openSubtasks(task).filter(child => pausableStatuses.includes(child.status)) };
       }
       if (task.status === "paused") {
         const affected = pausableStatuses.includes(status)
           ? openSubtasks(task).filter(child => child.status === "paused" && child.pausedByParent) : [];
-        return { pausing: false, affected };
+        return { kind: "resume", affected };
       }
       return null;
     }
 
-    function confirmSubtaskPause(change, save) {
-      const { pausing, affected } = change;
-      const title = t(pausing ? "Приостановить и подзадачи?" : "Возобновить и подзадачи?");
-      const message = t(pausing ? "Можно поставить на паузу оставшиеся подзадачи ({count})."
-        : "Подзадачам на паузе можно вернуть прежние статусы ({count}).", { count: affected.length });
-      setDialog(title, `<div class="dialog-body"><p>${escapeHtml(message)}</p></div>
+    function confirmSubtaskStatusChange(change, save) {
+      const [title, message] = subtaskPrompts[change.kind];
+      setDialog(t(title), `<div class="dialog-body"><p>${escapeHtml(t(message, { count: change.affected.length }))}</p></div>
         <div class="dialog-footer subtask-confirmation">
           <button class="button" type="button" data-action="close-dialog">${t("Отмена")}</button>
           <button class="button" type="button" data-apply-subtasks="false" autofocus>${t("Только основную")}</button>
-          <button class="button primary" type="button" data-apply-subtasks="true">${t("Основную и подзадачи")}</button>
+          <button class="button ${change.kind === "cancel" ? "danger" : "primary"}" type="button" data-apply-subtasks="true">${t("Основную и подзадачи")}</button>
         </div>`);
       for (const button of dialog.querySelectorAll("[data-apply-subtasks]")) {
         button.addEventListener("click", () => {
@@ -2567,23 +2572,27 @@
       }
     }
 
-    function applySubtaskPause(task, change, includeSubtasks, at) {
+    function applySubtaskStatusChange(task, change, includeSubtasks, at) {
       if (!change) return;
       if (includeSubtasks) {
         for (const child of change.affected) {
           const previous = { ...child };
-          if (change.pausing) {
+          if (change.kind === "pause") {
             child.pausedByParent = { status: child.status, clarificationPersonId: child.clarificationPersonId ?? "" };
             child.status = "paused";
             child.clarificationPersonId = "";
-          } else {
+          } else if (change.kind === "resume") {
             child.status = child.pausedByParent.status;
             child.clarificationPersonId = child.pausedByParent.clarificationPersonId;
+          } else {
+            child.status = "canceled";
+            child.cancellationReason = task.cancellationReason;
+            child.clarificationPersonId = "";
           }
           recordTaskChanges(child, previous, at);
         }
       }
-      if (!change.pausing) {
+      if (change.kind !== "pause") {
         for (const child of subtasksOf(task)) delete child.pausedByParent;
       }
     }
@@ -2596,9 +2605,9 @@
       const projectId = task.parentId ? task.projectId : String(fields.get("project") ?? "");
       if (!projectById(projectId)) return;
       const status = task.completedAt ? task.status : text("status");
-      const pauseChange = subtaskPauseChange(task, status);
-      if (includeSubtasks === null && pauseChange?.affected.length) {
-        confirmSubtaskPause(pauseChange, include => saveTaskEdit(form, fields, include));
+      const subtaskChange = subtaskStatusChange(task, status);
+      if (includeSubtasks === null && subtaskChange?.affected.length) {
+        confirmSubtaskStatusChange(subtaskChange, include => saveTaskEdit(form, fields, include));
         return;
       }
 
@@ -2617,7 +2626,7 @@
       moveTaskGroup(task, projectId, String(fields.get("direction") ?? ""));
       if (task.completedAt && text("completed")) task.completedAt = text("completed") + task.completedAt.slice(10);
       recordTaskChanges(task, previous, at);
-      applySubtaskPause(task, pauseChange, includeSubtasks, at);
+      applySubtaskStatusChange(task, subtaskChange, includeSubtasks, at);
       const reopened = isClosed(previous) && reopenCompletedParent(task, at);
       if (isClosed(task) && !isClosed(previous)) ui.historyOpen = true;
       syncReminders();

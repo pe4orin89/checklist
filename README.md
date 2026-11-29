@@ -16,7 +16,7 @@ When upgrading, close the running copy with **Exit** in the tray menu before sta
 
 - Organize tasks into projects and workstreams. Use the My tasks, Delegated tasks, and Paused tasks views to work across projects.
 - Track due dates and times, completion dates, assignees, and status. Keep additional details, comments, and a change history in the task panel.
-- Expand one level of subtasks in the same table. Complete a parent task once each subtask is completed or canceled. Choose whether to pause or resume affected subtasks together with the parent.
+- Expand one level of subtasks in the same table. Complete a parent task once each subtask is completed or canceled. Choose whether to pause, resume, or cancel affected subtasks together with the parent.
 - Set one-time or recurring reminders for a chosen date, before a deadline, on its due date, or after it. Click a reminder to open its task. The tray can also show unread counts and reminder pop-ups.
 - Choose Graphite, Light, or Blue, and adjust both side panels. The interface supports English, French, Spanish, German, and Russian.
 - Keep data on your device and export or import a JSON backup from Settings.
