@@ -6,11 +6,29 @@ A personal desktop checklist for projects, deadlines, delegated tasks, and remin
 
 ## Download
 
-Get `Checklist-1.0.9-Windows-x64.zip` from the latest release, extract it, and run `Checklist.exe`. The app runs on 64-bit Windows and uses the Microsoft Edge WebView2 Runtime. [Latest release](../../releases/latest) · [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download)
+Get the archive for your platform from the [latest release](../../releases/latest).
 
-A macOS build for Apple Silicon is planned.
+### Windows x64
 
-When upgrading, close the running copy with **Exit** in the tray menu before starting the new build.
+Extract `Checklist-<version>-Windows-x64.zip` and run `Checklist.exe`. Checklist uses the Microsoft Edge WebView2 Runtime. [Download WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download)
+
+When updating, choose **Exit** from the tray menu before starting the new build.
+
+### macOS Apple Silicon (macOS 13 or later)
+
+1. Download `Checklist-<version>-macOS-arm64.zip` and extract it with Finder.
+2. If you already have Checklist open, quit it with **⌘Q**.
+3. Move `Checklist.app` to **Applications**. When updating, choose **Replace** if Finder asks.
+4. Open Checklist from **Applications**.
+
+The macOS preview uses an ad-hoc signature, so macOS may block the first launch. If that happens with the copy downloaded from this repository's Releases page, open Terminal and run these commands.
+
+```sh
+/usr/bin/xattr -dr com.apple.quarantine "/Applications/Checklist.app"
+open "/Applications/Checklist.app"
+```
+
+Checklist keeps your tasks and settings in `~/Library/Application Support/Checklist/`, so replacing the app in **Applications** keeps your data.
 
 ## Features
 
