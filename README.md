@@ -1,10 +1,10 @@
 # Checklist
 
-A desktop checklist for Windows and macOS. Plan projects, track deadlines, and follow up on delegated work from one task table. Keep your tasks and attachments on your device.
+A desktop checklist for Windows and macOS. See what's overdue across your projects, plan upcoming work, and follow up on delegated tasks. Checklist stores tasks and attachments on your device.
 
 [Download Checklist for Windows or macOS](../../releases/latest)
 
-![Website launch project with progress, workstreams, expanded subtasks, and the task details panel in the Graphite theme](docs/screenshots/project-overview.png)
+![Overview with deadline counts, a project breakdown, and overdue tasks sorted by delay in the Graphite theme](docs/screenshots/overview.png)
 
 ## Download
 
@@ -34,6 +34,7 @@ Checklist keeps your tasks and settings in `~/Library/Application Support/Checkl
 
 ## Features
 
+- **Overview.** See what's overdue, due today, due in the next seven days, or missing a due date. Switch between all, personal, and delegated tasks. Check the longest delay by project and open a task card or jump to its project row.
 - **Projects and workstreams.** See project progress, expand subtasks in place, and work across projects in **My tasks**, **Delegated tasks**, or **Paused tasks**. Save combinations of filters you use often.
 - **Deadlines and task details.** Track planned and actual completion dates, assign work from your contact list, and use custom statuses and colors. Add descriptions, comments, and attachments, then review changes in **Activity**.
 - **Reminders.** Set one-time or recurring reminders for a date or around a deadline. Set shared defaults or separate rules for each project. Open the task from the reminder center or snooze a pop-up. Windows shows unread reminders in the system tray.
@@ -42,6 +43,10 @@ Checklist keeps your tasks and settings in `~/Library/Application Support/Checkl
 - **Backups.** Export and restore ZIP backups with attachments from Settings. Checklist also imports earlier JSON backups.
 
 ## Screenshots
+
+### Project tasks and details
+
+![Website launch project with progress, workstreams, expanded subtasks, and the task details panel in the Graphite theme](docs/screenshots/project-overview.png)
 
 ### Reminder center
 
