@@ -1,8 +1,10 @@
 # Checklist
 
-A personal desktop checklist for projects, deadlines, delegated tasks, and reminders. Keep planned and actual completion dates in the same table and open each task to see its details and activity.
+A desktop checklist for Windows and macOS. Plan projects, track deadlines, and follow up on delegated work from one task table. Keep your tasks and attachments on your device.
 
-![Project overview with workstreams, task statuses, and subtasks in the Graphite theme](docs/screenshots/project-overview.png)
+[Download Checklist for Windows or macOS](../../releases/latest)
+
+![Website launch project with progress, workstreams, expanded subtasks, and the task details panel in the Graphite theme](docs/screenshots/project-overview.png)
 
 ## Download
 
@@ -32,18 +34,26 @@ Checklist keeps your tasks and settings in `~/Library/Application Support/Checkl
 
 ## Features
 
-- Organize tasks into projects and workstreams. Use the My tasks, Delegated tasks, and Paused tasks views to work across projects.
-- Track due dates and times, completion dates, assignees, and status. Keep additional details, comments, and a change history in the task panel.
-- Expand one level of subtasks in the same table. Complete a parent task once each subtask is completed or canceled. Choose whether to pause, resume, or cancel affected subtasks together with the parent.
-- Set one-time or recurring reminders for a chosen date, before a deadline, on its due date, or after it. Click a reminder to open its task. The tray can also show unread counts and reminder pop-ups.
-- Choose Graphite, Light, or Blue, and adjust both side panels. The interface supports English, French, Spanish, German, and Russian.
-- Keep data on your device and export or import a JSON backup from Settings.
+- **Projects and workstreams.** See project progress, expand subtasks in place, and work across projects in **My tasks**, **Delegated tasks**, or **Paused tasks**. Save combinations of filters you use often.
+- **Deadlines and task details.** Track planned and actual completion dates, assign work from your contact list, and use custom statuses and colors. Add descriptions, comments, and attachments, then review changes in **Activity**.
+- **Reminders.** Set one-time or recurring reminders for a date or around a deadline. Set shared defaults or separate rules for each project. Open the task from the reminder center or snooze a pop-up. Windows shows unread reminders in the system tray.
+- **Recurring tasks.** Set a template to create a new task every few days, weeks, or months. Pick its project and starting status, and set a deadline relative to the scheduled date.
+- **Layout and languages.** Choose Graphite, Light, or Blue, resize table columns and side panels, or collapse the sidebar. Use Checklist in English, French, Spanish, German, or Russian.
+- **Backups.** Export and restore ZIP backups with attachments from Settings. Checklist also imports earlier JSON backups.
+
+## Screenshots
+
+### Reminder center
 
 ![Reminder center with triggered, upcoming, and past reminders in the Light theme](docs/screenshots/reminder-center.png)
 
+### Default reminders by project
+
+![Default reminders for the Website launch project with rules before, on, and after the deadline in the Blue theme](docs/screenshots/project-reminders.png)
+
 ## Build from source
 
-On Windows with the .NET 10 SDK installed, run this command from the repository root.
+To build the Windows source snapshot in this repository, install the .NET 10 SDK and run this command from the repository root.
 
 ```powershell
 dotnet publish .\desktop\Checklist.csproj -c Release -o .\release\win-x64
