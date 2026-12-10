@@ -10,11 +10,11 @@ internal sealed class ReminderPopup : Form
     private readonly Font titleFont = new("Segoe UI", 11, FontStyle.Bold);
     private readonly Font detailFont = new("Segoe UI", 9);
 
-    public ReminderPopup(DesktopPalette palette, DesktopLanguage language, string title, string subtitle, Action open)
+    public ReminderPopup(DesktopPalette palette, DesktopLanguage language, string title, string subtitle, Action open, Action<string> snooze)
     {
         this.palette = palette;
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(356, 109);
+        ClientSize = new Size(356, 142);
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
@@ -48,8 +48,30 @@ internal sealed class ReminderPopup : Form
         Controls.Add(close);
         close.BringToFront();
 
+        AddSnoozeButton(language.SnoozeHour, new Rectangle(94, 100, 103, 29), "hour", snooze);
+        AddSnoozeButton(language.SnoozeTomorrow, new Rectangle(203, 100, 137, 29), "tomorrow", snooze);
+
         timeout = new System.Windows.Forms.Timer { Interval = 7500 };
         timeout.Tick += (_, _) => Close();
+    }
+
+    private void AddSnoozeButton(string text, Rectangle bounds, string delay, Action<string> snooze)
+    {
+        var button = new Button
+        {
+            Text = text,
+            Font = detailFont,
+            FlatStyle = FlatStyle.Flat,
+            ForeColor = palette.Text,
+            BackColor = palette.Surface,
+            Bounds = bounds,
+            Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
+            TabStop = false
+        };
+        button.FlatAppearance.BorderColor = palette.Border;
+        button.FlatAppearance.MouseOverBackColor = palette.Hover;
+        button.Click += (_, _) => { Close(); snooze(delay); };
+        Controls.Add(button);
     }
 
     protected override bool ShowWithoutActivation => true;

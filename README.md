@@ -36,10 +36,11 @@ Checklist keeps your tasks and settings in `~/Library/Application Support/Checkl
 
 - **Overview.** See what's overdue, due today, due in the next seven days, or missing a due date. Switch between all, personal, and delegated tasks. Check the longest delay by project and open a task card or jump to its project row.
 - **Projects and workstreams.** See project progress, expand subtasks in place, and work across projects in **My tasks**, **Delegated tasks**, or **Paused tasks**. Save combinations of filters you use often.
-- **Deadlines and task details.** Track planned and actual completion dates, assign work from your contact list, and use custom statuses and colors. Add descriptions, comments, and attachments, then review changes in **Activity**.
+- **Project archive.** Archive projects when all tasks and subtasks are closed. Open their tasks and activity from **Archive**, restore them to active lists, or find them by name in the global search.
+- **Deadlines and task details.** Track planned and actual completion dates, assign work from your contact list, and use custom statuses and colors. Add descriptions, comments, and attachments, then review changes in **Activity**. Delete, Cancel, and Save stay visible at the bottom of the card on every tab.
 - **Reminders.** Set one-time or recurring reminders for a date or around a deadline. Set shared defaults or separate rules for each project. Open the task from the reminder center or snooze a pop-up. Windows shows unread reminders in the system tray.
 - **Recurring tasks.** Set a template to create a new task every few days, weeks, or months. Pick its project and starting status, and set a deadline relative to the scheduled date.
-- **Layout and languages.** Choose Graphite, Light, or Blue, resize table columns and side panels, or collapse the sidebar. Use Checklist in English, French, Spanish, German, or Russian.
+- **Layout and languages.** Choose Graphite, Light, or Blue, resize table columns and side panels, or collapse the sidebar. In shorter windows, find secondary sidebar actions under **More**. Use Checklist in English, French, Spanish, German, or Russian.
 - **Backups.** Export and restore ZIP backups with attachments from Settings. Checklist also imports earlier JSON backups.
 
 ## Screenshots
@@ -58,10 +59,22 @@ Checklist keeps your tasks and settings in `~/Library/Application Support/Checkl
 
 ## Build from source
 
-To build the Windows source snapshot in this repository, install the .NET 10 SDK and run this command from the repository root.
+### Windows x64
+
+Install the .NET 10 SDK and run this command from the repository root.
 
 ```powershell
 dotnet publish .\desktop\Checklist.csproj -c Release -o .\release\win-x64
 ```
 
 The command produces `Checklist.exe` in `release\win-x64`. The WinForms shell embeds `index.html` and uses WebView2 for the application interface. [Download .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0)
+
+### macOS Apple Silicon
+
+On macOS, install Go 1.25 or later and Python with Pillow, then run this command from the repository root.
+
+```sh
+python3 macos/build.py
+```
+
+The script builds an arm64 app, applies an ad-hoc signature with `codesign`, and puts the ZIP in `release/<version>/`.

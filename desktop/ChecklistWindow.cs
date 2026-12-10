@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Diagnostics;
 using System.Reflection;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -13,6 +15,7 @@ internal sealed class ChecklistWindow : Form
     private static readonly JsonSerializerOptions WireJson = new(JsonSerializerDefaults.Web);
     private readonly string dataFolder;
     private readonly DesktopSettings settings;
+    private readonly AttachmentStore attachments;
     private readonly WebView2 browser;
     private readonly Icon appIcon;
     private readonly NotifyIcon tray;
@@ -29,6 +32,7 @@ internal sealed class ChecklistWindow : Form
     private bool checkingReminders;
     private bool openingWindow;
     private bool pendingReminderNavigation;
+    private string? pendingBackupPath;
     private DesktopPalette palette = DesktopPalette.ForTheme("graphite");
     private DesktopLanguage language = DesktopLanguage.For(CultureInfo.CurrentUICulture.Name);
     private ReminderPopup? reminderPopup;
@@ -38,6 +42,7 @@ internal sealed class ChecklistWindow : Form
         dataFolder = Environment.GetEnvironmentVariable("CHECKLIST_TEST_DATA")
             ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Checklist");
         settings = new DesktopSettings(dataFolder);
+        attachments = new AttachmentStore(Path.Combine(dataFolder, "attachments"));
         appIcon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!) ?? (Icon)SystemIcons.Application.Clone();
         Text = language.AppName;
         Icon = appIcon;
@@ -56,7 +61,10 @@ internal sealed class ChecklistWindow : Form
         trayMenu.Items.AddRange([trayOpen, trayReminders, new ToolStripSeparator(), trayExit]);
         ApplyTheme("graphite");
         tray = new NotifyIcon { Text = language.AppName, Icon = appIcon, ContextMenuStrip = trayMenu };
-        tray.DoubleClick += (_, _) => OpenFromTray();
+        tray.MouseClick += (_, args) =>
+        {
+            if (args.Button == MouseButtons.Left) OpenFromTray();
+        };
         reminderTimer = new System.Windows.Forms.Timer { Interval = 5000 };
         reminderTimer.Tick += async (_, _) => await CheckRemindersAsync();
     }
@@ -82,6 +90,7 @@ internal sealed class ChecklistWindow : Form
             var core = browser.CoreWebView2;
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.AreHostObjectsAllowed = false;
             core.NavigationStarting += (_, args) =>
@@ -117,8 +126,9 @@ internal sealed class ChecklistWindow : Form
             return;
         }
 
-        var html = Assembly.GetExecutingAssembly().GetManifestResourceStream("Checklist.index.html")!;
-        args.Response = environment.CreateWebResourceResponse(html, 200, "OK",
+        using var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("Checklist.index.html")!);
+        var html = Encoding.UTF8.GetBytes(reader.ReadToEnd());
+        args.Response = environment.CreateWebResourceResponse(new MemoryStream(html), 200, "OK",
             "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store");
     }
 
@@ -156,7 +166,23 @@ internal sealed class ChecklistWindow : Form
                 UpdateReminders(root.GetProperty("items").Deserialize<TrayReminder[]>(WireJson) ?? []);
                 break;
             case "exportBackup":
-                ExportBackup(root.GetProperty("data").GetString());
+                ExportBackup(root.GetProperty("data").GetString(), ReadAttachments(root));
+                break;
+            case "readBackup":
+                ReadBackup();
+                break;
+            case "restoreBackup":
+                RestoreBackup(root.GetProperty("id").GetString(), root.GetProperty("files").Deserialize<AttachmentTransfer[]>(WireJson) ?? []);
+                break;
+            case "addAttachments":
+                AddAttachments(root.GetProperty("taskId").GetString());
+                break;
+            case "openAttachment":
+                if (ReadAttachments(root).FirstOrDefault() is { } file) OpenAttachment(file);
+                break;
+            case "pruneAttachments":
+                try { attachments.Prune(ReadAttachments(root)); }
+                catch (Exception error) when (IsFileError(error)) { }
                 break;
         }
     }
@@ -250,15 +276,16 @@ internal sealed class ChecklistWindow : Form
         var title = target?.Title ?? string.Format(language.TriggeredCount, reminders.Length);
         var subtitle = target is null ? language.OpenReminders
             : string.Join(" · ", new[] { target.Project, target.Label }.Where(text => !string.IsNullOrWhiteSpace(text)));
+        var shownIds = reminders.Select(reminder => reminder.NoticeId).ToArray();
         reminderPopup?.Close();
-        var popup = new ReminderPopup(palette, language, title, subtitle, () => OpenReminders(target));
+        var popup = new ReminderPopup(palette, language, title, subtitle, () => OpenReminders(target),
+            delay => Send(new { type = "snoozeReminders", ids = shownIds, delay }));
         reminderPopup = popup;
         popup.FormClosed += (_, _) =>
         {
             if (ReferenceEquals(reminderPopup, popup)) reminderPopup = null;
         };
         popup.ShowNearTray();
-        var shownIds = reminders.Select(reminder => reminder.NoticeId).ToArray();
         displayedPopupIds.UnionWith(shownIds);
         Send(new { type = "reminderPopupsShown", ids = shownIds });
     }
@@ -274,22 +301,88 @@ internal sealed class ChecklistWindow : Form
         Send(new { type = "openReminder", taskId = reminder?.TaskId, noticeId = reminder?.NoticeId });
     }
 
-    private void ExportBackup(string? data)
+    private static Attachment[] ReadAttachments(JsonElement root) => root.GetProperty("files").Deserialize<Attachment[]>(WireJson) ?? [];
+
+    private static bool IsFileError(Exception error) => error is IOException or UnauthorizedAccessException
+        or InvalidDataException or InvalidOperationException or System.ComponentModel.Win32Exception;
+
+    private void AddAttachments(string? taskId)
+    {
+        if (string.IsNullOrEmpty(taskId)) return;
+        using var picker = new OpenFileDialog { Multiselect = true, CheckFileExists = true };
+        if (picker.ShowDialog(this) != DialogResult.OK) return;
+        try { Send(new { type = "attachmentsAdded", taskId, files = attachments.Add(picker.FileNames) }); }
+        catch (Exception error) when (IsFileError(error))
+        {
+            Send(new { type = "attachmentError", message = "Не удалось прикрепить файлы." });
+        }
+    }
+
+    private void OpenAttachment(Attachment file)
+    {
+        try
+        {
+            var path = attachments.FilePath(file);
+            if (!File.Exists(path)) throw new FileNotFoundException();
+            var extension = Path.GetExtension(path).ToLowerInvariant();
+            var target = extension is ".exe" or ".com" or ".bat" or ".cmd" or ".lnk" or ".ps1" or ".msi" or ".scr" or ".hta" or ".url" or ".vbs" or ".js" or ".reg"
+                ? Path.GetDirectoryName(path)! : path;
+            using var process = Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+        }
+        catch (Exception error) when (IsFileError(error))
+        {
+            Send(new { type = "attachmentError", message = "Не удалось открыть файл." });
+        }
+    }
+
+    private void ReadBackup()
+    {
+        pendingBackupPath = null;
+        using var picker = new OpenFileDialog { Filter = $"{language.BackupFilter} (*.zip;*.json)|*.zip;*.json", CheckFileExists = true };
+        if (picker.ShowDialog(this) != DialogResult.OK) return;
+        try
+        {
+            var archive = Path.GetExtension(picker.FileName).Equals(".zip", StringComparison.OrdinalIgnoreCase);
+            var data = AttachmentStore.ReadBackup(picker.FileName, archive);
+            if (archive) pendingBackupPath = picker.FileName;
+            Send(new { type = "backupRead", archive, data });
+        }
+        catch (Exception error) when (IsFileError(error))
+        {
+            Send(new { type = "feedback", message = "Не удалось прочитать резервную копию Чеклиста.", error = true });
+        }
+    }
+
+    private void RestoreBackup(string? id, AttachmentTransfer[] files)
+    {
+        try
+        {
+            attachments.Restore(pendingBackupPath, files);
+            Send(new { type = "backupFilesReady", id });
+        }
+        catch (Exception error) when (IsFileError(error))
+        {
+            Send(new { type = "backupFilesReady", id, error = true });
+        }
+    }
+
+    private void ExportBackup(string? data, Attachment[] files)
     {
         if (string.IsNullOrWhiteSpace(data)) return;
         using var save = new SaveFileDialog
         {
-            Filter = $"{language.BackupFilter} (*.json)|*.json",
-            FileName = $"checklist-{DateTime.Today:yyyy-MM-dd}.json",
-            AddExtension = true
+            Filter = $"{language.BackupFilter} (*.zip)|*.zip",
+            FileName = $"checklist-{DateTime.Today:yyyy-MM-dd}.zip",
+            AddExtension = true,
+            DefaultExt = "zip"
         };
         if (save.ShowDialog(this) != DialogResult.OK) return;
         try
         {
-            File.WriteAllText(save.FileName, data);
+            attachments.Export(save.FileName, data, files);
             Send(new { type = "feedback", message = "Копия сохранена" });
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        catch (Exception error) when (IsFileError(error))
         {
             Send(new { type = "feedback", message = "Не удалось сохранить копию", error = true });
         }
