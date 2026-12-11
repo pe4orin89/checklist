@@ -10,6 +10,9 @@ namespace Checklist;
 
 internal sealed class ChecklistWindow : Form
 {
+    private const int WmDisplayChange = 0x007E;
+    private const int WmDpiChanged = 0x02E0;
+    private static readonly Size PreferredMinimumSize = new(800, 560);
     private const string AppUrl = "https://checklist.local/";
     private const string ReadyCheck = "window.checklistDesktop?.checkReminders();";
     private static readonly JsonSerializerOptions WireJson = new(JsonSerializerDefaults.Web);
@@ -48,7 +51,7 @@ internal sealed class ChecklistWindow : Form
         Icon = appIcon;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(1360, 860);
-        MinimumSize = new Size(800, 560);
+        MinimumSize = PreferredMinimumSize;
         AutoScaleMode = AutoScaleMode.Dpi;
         BackColor = Color.FromArgb(27, 28, 30);
         browser = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = BackColor, AllowExternalDrop = false };
@@ -72,7 +75,11 @@ internal sealed class ChecklistWindow : Form
     public void Start(bool startInTray)
     {
         tray.Visible = true;
-        if (!startInTray) Show();
+        if (!startInTray)
+        {
+            FitWindowToWorkArea();
+            Show();
+        }
         _ = Handle;
         _ = browser.Handle;
         BeginInvoke(async () => await InitializeAsync());
@@ -394,10 +401,43 @@ internal sealed class ChecklistWindow : Form
         reminderPopup?.Close();
         openingWindow = true;
         WindowState = restoredState;
+        FitWindowToWorkArea();
         Show();
         Activate();
         openingWindow = false;
         _ = CheckRemindersAsync();
+    }
+
+    private void FitWindowToWorkArea()
+    {
+        if (quitting || IsDisposed || Disposing) return;
+        FitWindowTo(Screen.FromControl(this).WorkingArea, LogicalToDeviceUnits(PreferredMinimumSize));
+    }
+
+    private void FitWindowTo(Rectangle area, Size minimum)
+    {
+        MinimumSize = new Size(Math.Min(minimum.Width, area.Width), Math.Min(minimum.Height, area.Height));
+        if (WindowState != FormWindowState.Normal) return;
+
+        var width = Math.Min(Width, area.Width);
+        var height = Math.Min(Height, area.Height);
+        var left = Math.Clamp(Left, area.Left, area.Right - width);
+        var top = Math.Clamp(Top, area.Top, area.Bottom - height);
+        var fitted = new Rectangle(left, top, width, height);
+        if (Bounds != fitted) Bounds = fitted;
+    }
+
+    protected override void WndProc(ref Message message)
+    {
+        base.WndProc(ref message);
+        if ((message.Msg is WmDisplayChange or WmDpiChanged) && IsHandleCreated)
+            BeginInvoke(FitWindowToWorkArea);
+    }
+
+    protected override void OnResizeEnd(EventArgs args)
+    {
+        base.OnResizeEnd(args);
+        FitWindowToWorkArea();
     }
 
     protected override void OnResize(EventArgs args)
@@ -405,7 +445,12 @@ internal sealed class ChecklistWindow : Form
         base.OnResize(args);
         if (openingWindow || quitting || !Visible) return;
         if (WindowState == FormWindowState.Minimized) ShowPendingReminders();
-        else restoredState = WindowState;
+        else
+        {
+            var restoring = restoredState == FormWindowState.Maximized && WindowState == FormWindowState.Normal;
+            restoredState = WindowState;
+            if (restoring) FitWindowToWorkArea();
+        }
     }
 
     protected override void OnFormClosing(FormClosingEventArgs args)
