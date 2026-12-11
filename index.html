@@ -120,6 +120,11 @@
     .nav-button[aria-current="page"] { background: var(--selected); color: var(--text); font-weight: 600; }
     .nav-button[aria-current="page"] svg { color: var(--accent); }
     .nav-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .project-name-accent { color: color-mix(in srgb, var(--project-color) 26%, var(--text)); }
+    @supports (color: oklch(from #123456 clamp(.76, l, .93) min(c, .14) h)) {
+      .project-name-accent { color: oklch(from var(--project-color) clamp(.76, l, .93) min(c, .14) h); }
+      :root[data-theme="light"] .project-name-accent { color: oklch(from var(--project-color) clamp(.29, l, .47) min(c, .14) h); }
+    }
     .nav-count { display: grid; place-items: center; min-width: 21px; height: 20px; padding: 0 5px; background: var(--done-fill); color: var(--done-text); font-size: 12px; font-weight: 650; border-radius: 6px; }
     .project-nav { margin-top: 24px; min-height: 0; display: flex; flex-direction: column; }
     .project-nav:has(.project-list:not([hidden])) { min-height: 140px; }
@@ -138,7 +143,7 @@
       .project-heading-actions .icon-button { width: 30px; }
     }
     .project-indicator { width: 9px; height: 9px; flex: none; margin: 0 4px; border-radius: 3px; background: var(--project-color, #a9b1a9); }
-    .project-indicator.project-indicator-image { width: 17px; height: 17px; margin-inline: 0; border-radius: 4px; object-fit: cover; background: var(--surface); }
+    .project-indicator.project-indicator-image { width: 17px; height: 17px; margin-inline: 0; border-radius: 4px; background: var(--surface); }
     .context-menu {
       position: fixed; z-index: 6; display: grid; gap: 2px; width: min(230px, calc(100vw - 16px)); padding: 4px;
       border: 1px solid var(--popup-border); border-radius: 10px; background: var(--panel); box-shadow: 0 6px 24px #0007;
@@ -218,7 +223,9 @@
     .heading-content .page-summary { grid-column: 2; grid-row: 2; }
     .heading-icon { display: grid; grid-column: 1; grid-row: 1; place-items: center; width: 46px; height: 46px; border: 1px solid var(--stroke); border-radius: 11px; color: var(--accent); background: var(--selected); }
     .heading-icon svg { width: 22px; height: 22px; }
-    .project-icon-art { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+    .heading-icon, .project-icon-preview { position: relative; }
+    .project-icon-art { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+    .project-image { object-fit: cover; object-position: center; }
     h1 { font-size: 31px; line-height: 1.16; font-weight: 660; letter-spacing: -.025em; overflow-wrap: anywhere; }
     .page-summary { color: var(--muted); font-size: 14px; margin-top: 5px; }
     .project-counts { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; padding: 0; list-style: none; }
@@ -1344,6 +1351,8 @@
     const projectColors = ["#93b79e", "#9dadd7", "#c8aa81", "#c7a2bc", "#8bb9bd", "#b0a8d2"];
     const projectIcons = { folder: "Папка", brand: "Список", bug: "Ошибка", people: "Команда", calendar: "Календарь", note: "Заметка" };
     const projectIconMaxBytes = 10 * 1024 * 1024;
+    const projectIconSize = 96;
+    const projectImageSources = new Map();
     const statuses = {
       todo: "К выполнению", working: "В работе", clarifying: "На уточнении",
       paused: "Приостановлена", done: "Выполнена", canceled: "Отменена"
@@ -2112,19 +2121,25 @@
       return views[ui.view]?.[1] ?? projectById(ui.view)?.icon ?? "folder";
     }
 
-    function navButton(id, label, prefix, { count = 0, project = false, pinned = false } = {}) {
+    function navButton(id, label, prefix, { count = 0, project = null } = {}) {
       const menuAttributes = project ? 'data-project-context aria-haspopup="menu" aria-controls="context-menu" aria-expanded="false"' : "";
+      const caption = project ? `class="nav-name project-name-accent" ${projectColorStyle(project)}` : 'class="nav-name"';
       return `<button type="button" class="nav-button" data-view="${escapeHtml(id)}" title="${escapeHtml(label)}" ${menuAttributes} ${ui.view === id ? 'aria-current="page"' : ""}>
-        ${prefix}<span class="nav-name">${escapeHtml(label)}</span>${pinned ? icon("pin", "project-pin") + `<span class="sr-only">${t("Проект закреплён")}</span>` : ""}
+        ${prefix}<span ${caption}>${escapeHtml(label)}</span>${project?.pinned ? icon("pin", "project-pin") + `<span class="sr-only">${t("Проект закреплён")}</span>` : ""}
         ${count ? `<span class="nav-count" aria-label="${t("Новых: {count}", { count })}">${count}</span>` : ""}
       </button>`;
     }
 
+    function projectColorStyle(project) {
+      const color = /^#[0-9a-f]{6}$/i.test(project.color) ? project.color : projectColors[0];
+      return `style="--project-color: ${color}"`;
+    }
+
     function projectIndicator(project) {
       if (validProjectIconImage(project.iconImage)) {
-        return `<img class="project-indicator project-indicator-image" src="${project.iconImage}" alt="">`;
+        return renderProjectImage(project.iconImage, "project-indicator project-indicator-image");
       }
-      return `<span class="project-indicator" style="--project-color: ${escapeHtml(project.color)}" aria-hidden="true"></span>`;
+      return `<span class="project-indicator" ${projectColorStyle(project)} aria-hidden="true"></span>`;
     }
 
     function validProjectIconImage(value) {
@@ -2132,7 +2147,52 @@
     }
 
     function projectIconArt(symbol, image) {
-      return validProjectIconImage(image) ? `<img class="project-icon-art" src="${image}" alt="">` : icon(symbol);
+      return validProjectIconImage(image) ? renderProjectImage(image, "project-icon-art") : icon(symbol);
+    }
+
+    function renderProjectImage(image, className) {
+      return `<img class="project-image ${className}" src="${projectImageSources.get(image) ?? image}" alt="">`;
+    }
+
+    function trimProjectImage(image, source) {
+      const size = projectIconSize;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      const pixels = context.getImageData(0, 0, size, size).data;
+      let left = size, top = size, right = -1, bottom = -1;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (!pixels[(y * size + x) * 4 + 3]) continue;
+          left = Math.min(left, x);
+          top = Math.min(top, y);
+          right = Math.max(right, x);
+          bottom = Math.max(bottom, y);
+        }
+      }
+      if (right < left || bottom < top) return source;
+      const width = right - left + 1;
+      const height = bottom - top + 1;
+      if (width === size && height === size) return source;
+      canvas.width = width;
+      canvas.height = height;
+      context.drawImage(image, left, top, width, height, 0, 0, width, height);
+      return canvas.toDataURL("image/png");
+    }
+
+    function fillLoadedProjectImage(image) {
+      // Older uploads were saved in square thumbnails with transparent padding.
+      if (image.naturalWidth !== projectIconSize || image.naturalHeight !== projectIconSize) return;
+      const source = image.getAttribute("src");
+      if (!projectImageSources.has(source)) {
+        let trimmed = source;
+        try { trimmed = trimProjectImage(image, source); }
+        catch { /* Use the loaded image if its pixels cannot be read. */ }
+        projectImageSources.set(source, trimmed);
+      }
+      const trimmed = projectImageSources.get(source);
+      if (trimmed !== source) image.src = trimmed;
     }
 
     function renderSidebar() {
@@ -2164,7 +2224,7 @@
           </div>
           <div class="nav project-list" id="project-list" ${ui.projectsOpen ? "" : "hidden"}>
             ${navButton("all", t(views.all[0]), icon("grid"))}
-            ${projects.map(project => navButton(project.id, project.name, projectIndicator(project), { project: true, pinned: project.pinned })).join("")}
+            ${projects.map(project => navButton(project.id, project.name, projectIndicator(project), { project })).join("")}
           </div>
         </nav>
         <div class="sidebar-bottom nav" ${ui.sidebarToolsOpen ? "data-tools-open" : ""}>
@@ -2415,8 +2475,9 @@
     }
 
     function header(summary, button = "", projectTasks = null) {
-      const heading = `<h1>${escapeHtml(viewName())}</h1>`;
       const project = projectById(ui.view);
+      const titleStyle = project ? ` class="project-name-accent" ${projectColorStyle(project)}` : "";
+      const heading = `<h1${titleStyle}>${escapeHtml(viewName())}</h1>`;
       return `<header class="page-heading${projectTasks ? " has-project-progress" : ""}">
         <div class="heading-identity">
           <span class="heading-icon">${projectIconArt(viewIcon(), project?.iconImage)}</span>
@@ -4763,13 +4824,13 @@
         const bitmap = await createImageBitmap(file);
         try {
           if (!active()) return;
-          const size = 96;
-          const scale = size / Math.max(bitmap.width, bitmap.height);
-          const width = bitmap.width * scale;
-          const height = bitmap.height * scale;
+          const scale = projectIconSize / Math.max(bitmap.width, bitmap.height);
           const canvas = document.createElement("canvas");
-          canvas.width = canvas.height = size;
-          canvas.getContext("2d").drawImage(bitmap, (size - width) / 2, (size - height) / 2, width, height);
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          const context = canvas.getContext("2d");
+          context.imageSmoothingQuality = "high";
+          context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
           const source = canvas.toDataURL("image/webp", 0.86);
           if (!validProjectIconImage(source)) throw new Error("Unsupported image encoding");
           session.iconImage = source;
@@ -6327,6 +6388,10 @@
     setupPanelResize("sidebar", sidebarResize, sidebar, 1, () => window.innerWidth * .42);
     setupPanelResize("detail", detailResize, detail, -1, () => detailOverlay.matches
       ? window.innerWidth - 38 : window.innerWidth - sidebar.getBoundingClientRect().width - 390);
+
+    document.addEventListener("load", event => {
+      if (event.target.matches?.("img.project-image")) fillLoadedProjectImage(event.target);
+    }, true);
 
     document.addEventListener("pointerdown", event => {
       if (searchSelect && !selectSearchPopup.contains(event.target) && !searchSelect.trigger.contains(event.target)) closeSearchSelect();
