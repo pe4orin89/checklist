@@ -16,6 +16,9 @@ internal sealed class ChecklistWindow : Form
     private const string AppUrl = "https://checklist.local/";
     private const string ReadyCheck = "window.checklistDesktop?.checkReminders();";
     private static readonly JsonSerializerOptions WireJson = new(JsonSerializerDefaults.Web);
+    private static readonly string AppVersion = typeof(ChecklistWindow).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+        ?? typeof(ChecklistWindow).Assembly.GetName().Version?.ToString(3) ?? "";
     private readonly string dataFolder;
     private readonly DesktopSettings settings;
     private readonly AttachmentStore attachments;
@@ -112,7 +115,8 @@ internal sealed class ChecklistWindow : Form
             core.WebResourceRequested += ServeApp;
             core.WebMessageReceived += ReceiveMessage;
             await core.AddScriptToExecuteOnDocumentCreatedAsync(
-                $"window.checklistWindowsLanguage = {JsonSerializer.Serialize(CultureInfo.CurrentUICulture.Name)};");
+                $"window.checklistWindowsLanguage = {JsonSerializer.Serialize(CultureInfo.CurrentUICulture.Name)};" +
+                $"window.checklistAppVersion = {JsonSerializer.Serialize(AppVersion)};");
             core.Navigate(AppUrl);
             reminderTimer.Start();
         }
@@ -160,6 +164,9 @@ internal sealed class ChecklistWindow : Form
             case "getSettings":
                 SendSettings();
                 break;
+            case "copyVersion":
+                CopyVersion();
+                break;
             case "setSetting":
                 SaveSetting(root.GetProperty("key").GetString(), root.GetProperty("enabled").GetBoolean());
                 break;
@@ -191,6 +198,20 @@ internal sealed class ChecklistWindow : Form
                 try { attachments.Prune(ReadAttachments(root)); }
                 catch (Exception error) when (IsFileError(error)) { }
                 break;
+        }
+    }
+
+    private void CopyVersion()
+    {
+        if (AppVersion.Length == 0) return;
+        try
+        {
+            Clipboard.SetText(AppVersion);
+            Send(new { type = "feedback", message = "Версия скопирована" });
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            Send(new { type = "feedback", message = "Не удалось скопировать версию.", error = true });
         }
     }
 

@@ -108,6 +108,7 @@ type host struct {
 	settings                                         preferences
 	labels                                           desktopLabels
 	language, theme                                  string
+	version                                          string
 	ready                                            bool
 	unread                                           []reminder
 	shown                                            map[string]bool
@@ -222,6 +223,8 @@ func (h *host) registerDelegate() error {
 
 func (h *host) start() {
 	h.loginService = send(class("SMAppService"), "mainAppService")
+	bundle := send(class("NSBundle"), "mainBundle")
+	h.version = text(send(bundle, "objectForInfoDictionaryKey:", nativeString("CFBundleShortVersionString")))
 	h.installMenus()
 	configuration := send(class("WKWebViewConfiguration"), "new")
 	send(configuration, "setWebsiteDataStore:", send(class("WKWebsiteDataStore"), "nonPersistentDataStore"))
@@ -229,7 +232,8 @@ func (h *host) start() {
 	controller := send(configuration, "userContentController")
 	values, _ := json.Marshal(h.settings.Values)
 	language, _ := json.Marshal(h.language)
-	source := strings.TrimSpace(bridge) + "(" + string(values) + "," + string(language) + ");"
+	version, _ := json.Marshal(h.version)
+	source := strings.TrimSpace(bridge) + "(" + string(values) + "," + string(language) + "," + string(version) + ");"
 	script := send(send(class("WKUserScript"), "alloc"), "initWithSource:injectionTime:forMainFrameOnly:", nativeString(source), uint(0), true)
 	send(controller, "addUserScript:", script)
 	send(script, "release")
@@ -384,6 +388,8 @@ func (h *host) receive(input objc.ID) {
 		h.sendSettings("")
 	case "getSettings":
 		h.sendSettings("")
+	case "copyVersion":
+		h.copyVersion()
 	case "setSetting":
 		h.setSetting(incoming.Key, incoming.Enabled)
 	case "language":
@@ -408,6 +414,20 @@ func (h *host) receive(input objc.ID) {
 		h.attachmentStore().prune(incoming.Files)
 	case "store":
 		h.store(incoming.Key, incoming.Value)
+	}
+}
+
+func (h *host) copyVersion() {
+	if h.version == "" {
+		return
+	}
+	pasteboard := send(class("NSPasteboard"), "generalPasteboard")
+	send(pasteboard, "clearContents")
+	copied := objc.Send[bool](pasteboard, selector("setString:forType:"), nativeString(h.version), nativeString("public.utf8-plain-text"))
+	if copied {
+		h.sendMessage(map[string]any{"type": "feedback", "message": "Версия скопирована"})
+	} else {
+		h.sendMessage(map[string]any{"type": "feedback", "message": "Не удалось скопировать версию.", "error": true})
 	}
 }
 

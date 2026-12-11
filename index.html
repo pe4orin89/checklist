@@ -107,6 +107,7 @@
       display: flex; flex-direction: column; min-width: 0; min-height: 0;
       overflow-y: auto; overscroll-behavior-y: contain;
       background: var(--sidebar); border-right: 1px solid var(--line); padding: 19px 13px 13px;
+      container-type: inline-size;
     }
     .sidebar > :not(.project-nav), .project-heading { flex: none; }
     .brand { display: flex; align-items: center; gap: 6px; padding: 0 0 22px; font-size: 18px; font-weight: 670; }
@@ -128,6 +129,14 @@
     .nav-heading svg { width: 13px; height: 13px; }
     .project-heading-actions { flex: none; display: flex; align-items: center; gap: 2px; }
     .project-list { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
+    @container (max-width: 166px) {
+      .sidebar .nav-button { gap: 6px; padding-inline: 6px; }
+      .sidebar .sidebar-close { width: 28px; }
+      .project-heading { margin-inline: 0; padding-inline-start: 1px; }
+      .nav-heading { gap: 3px; letter-spacing: .025em; }
+      .project-heading-actions .project-archive-link { padding-inline: 4px; }
+      .project-heading-actions .icon-button { width: 30px; }
+    }
     .project-indicator { width: 9px; height: 9px; flex: none; margin: 0 4px; border-radius: 3px; background: var(--project-color, #a9b1a9); }
     .project-indicator.project-indicator-image { width: 17px; height: 17px; margin-inline: 0; border-radius: 4px; object-fit: cover; background: var(--surface); }
     .context-menu {
@@ -139,6 +148,13 @@
     .context-menu button:is(:hover, :focus-visible) { background: var(--hover); outline: none; }
     .context-menu button[data-project-action="delete"] { color: var(--danger); }
     .context-menu svg { width: 15px; height: 15px; }
+    .context-menu.table-menu { width: min(252px, calc(100vw - 16px)); }
+    .table-menu .menu-label:not(:first-child), .table-menu .menu-divider { border-top: 1px solid var(--line); margin-top: 3px; }
+    .table-menu .menu-divider { margin-bottom: 3px; }
+    .table-menu .menu-check { display: grid; place-items: center; width: 15px; height: 15px; flex: none; border: 1px solid var(--dim); border-radius: 4px; }
+    .table-menu .menu-check svg { width: 12px; height: 12px; }
+    .table-menu [aria-checked="true"] .menu-check { border-color: var(--accent); }
+    .table-menu [aria-checked="false"] .menu-check svg { visibility: hidden; }
     .context-menu.saved-filter-menu { width: min(355px, calc(100vw - 16px)); max-height: min(435px, calc(100vh - 16px)); overflow-y: auto; }
     .saved-filter-menu button { white-space: normal; overflow-wrap: anywhere; }
     .saved-filter-menu button[aria-current="true"] { color: var(--accent); background: var(--selected); }
@@ -183,6 +199,9 @@
     .task-list-inner { max-width: none; }
     .page-heading { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 25px; }
     .heading-actions { display: flex; gap: 7px; align-items: center; flex: none; }
+    .task-list-inner .page-heading { flex-wrap: wrap; }
+    .task-list-inner .heading-identity { flex: 1 1 195px; }
+    .task-list-inner .heading-actions { max-width: 100%; justify-content: flex-end; flex-wrap: wrap; margin-inline-start: auto; }
     .heading-identity { display: grid; grid-template-columns: auto minmax(0, 1fr); min-width: 0; column-gap: 13px; }
     .heading-content { display: contents; }
     .heading-content h1 { grid-column: 2; grid-row: 1; align-self: center; }
@@ -224,8 +243,18 @@
     .small-button svg { width: 15px; height: 15px; }
     .project-archive-link { padding-inline: 6px; font-size: 12px; white-space: nowrap; }
     .project-archive-link[aria-current="page"] { color: var(--text); background: var(--selected); }
-    .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px; margin-bottom: 13px; }
+    .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; margin-bottom: 13px; }
     .filters, .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .toolbar-actions { min-width: 0; justify-content: flex-end; margin-inline-start: auto; }
+    .table-menu-trigger { border: 1px solid var(--stroke); border-radius: 7px; background: var(--surface); }
+    .table-menu-trigger[aria-expanded="true"] { background: var(--selected); color: var(--accent); }
+    .bulk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; padding: 6px 8px; border: 1px solid var(--stroke); border-radius: 8px; background: var(--panel); }
+    .bulk-count { flex: 1 1 auto; color: var(--muted); font-size: 14px; }
+    .bulk-select { display: grid; place-items: center; width: 22px; height: var(--control-height); padding: 0; border-radius: 6px; color: var(--muted); }
+    .bulk-select:is(:hover, [aria-pressed="true"]) { background: var(--selected); color: var(--accent); }
+    .bulk-select svg { width: 16px; height: 16px; }
+    .project-pin { color: var(--muted); }
+    .nav-button .project-pin { width: 13px; height: 13px; }
     .direction-filter { display: flex; align-items: center; gap: 4px; min-width: 0; }
     .filter { display: inline-flex; align-items: center; gap: 5px; padding: 0 9px; border-radius: 7px; font-size: 14px; color: var(--muted); white-space: nowrap; }
     .filter[aria-pressed="true"] { background: var(--tag); color: var(--text); font-weight: 600; }
@@ -336,8 +365,8 @@
       .overview-due { white-space: normal; }
     }
     table { width: 100%; min-width: 590px; border-collapse: separate; border-spacing: 0; text-align: left; table-layout: auto; }
-    table.with-directions { min-width: 690px; }
-    :root[data-task-width="fixed"] table.with-directions { width: max-content; min-width: 0; }
+    .task-table { min-width: 0; }
+    :root[data-task-width="fixed"] .task-table { width: max-content; }
     th, td { padding: 0 8px; }
     th { height: calc(var(--control-height) + 2px); font-size: 13px; font-weight: 600; color: var(--muted); background: var(--raised); white-space: nowrap; border-bottom: 1px solid var(--stroke); }
     .sort-header { display: inline-flex; align-items: center; gap: 4px; padding: 0; color: inherit; font-weight: inherit; vertical-align: middle; }
@@ -362,8 +391,11 @@
     .task-branch:hover { color: var(--accent); background: var(--surface); }
     .task-branch svg { width: 14px; height: 14px; }
     .task-row.is-child .task-label { padding-left: 43px; }
-    .task-name { display: inline-flex; gap: 7px; align-items: center; padding: 6px 0; text-align: left; max-width: 100%; color: inherit; line-height: 1.35; font-weight: 550; }
-    .task-name span { overflow-wrap: anywhere; }
+    .task-name { display: inline-flex; gap: 7px; align-items: center; padding: 6px 0; text-align: left; min-width: 0; max-width: 100%; color: inherit; line-height: 1.35; font-weight: 550; }
+    .task-name span { min-width: 0; overflow-wrap: anywhere; }
+    .task-table[data-density="compact"] .task-row td { height: 38px; }
+    .task-table[data-density="compact"] .task-name { padding-block: 3px; }
+    .task-table[data-density="compact"] .task-name span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
     .task-name:hover { color: var(--accent); }
     .row-bell { width: 13px; height: 13px; color: var(--dim); }
     .status-cell { white-space: nowrap; width: 105px; }
@@ -377,7 +409,7 @@
     .project-cell .project-indicator { display: inline-block; margin: 0 6px 0 0; vertical-align: 1px; width: 7px; height: 7px; }
     .project-cell .project-indicator-image { width: 15px; height: 15px; vertical-align: -3px; }
     .task-row:hover td { background: var(--hover); }
-    .task-row.is-selected td { background: var(--selected); }
+    .task-row:is(.is-selected, .is-bulk-selected) td { background: var(--selected); }
     .task-row.is-selected td:first-child { box-shadow: inset 2px 0 var(--accent); }
     .task-row.has-color :is(.check-cell, .task-cell) { background-image: linear-gradient(color-mix(in srgb, var(--task-color) 14%, transparent), color-mix(in srgb, var(--task-color) 14%, transparent)); }
     .task-row.has-color .check-cell { box-shadow: inset 3px 0 var(--task-color); }
@@ -591,6 +623,7 @@
     dialog[open] { overflow: visible; }
     dialog > form { flex: 1 1 auto; min-height: 0; }
     dialog.settings-dialog { max-height: min(calc(100dvh - 32px), 780px); }
+    dialog:has(> [data-form="paste-tasks"]) { width: min(590px, calc(100vw - 28px)); max-height: min(calc(100dvh - 28px), 720px); }
     dialog::backdrop { background: #0b0c0dc5; }
     .dialog-body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 17px 19px; }
     .dialog-heading, .dialog-footer { flex: none; }
@@ -607,6 +640,18 @@
     .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 14px; }
     .settings-row > label:first-child { flex: 1; min-width: 0; }
     .settings-row output { min-width: 52px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+    .settings-version { flex-wrap: wrap; padding-block: 5px; }
+    .settings-version > span { flex: 1 0 120px; }
+    .settings-version output { min-width: 0; overflow-wrap: anywhere; }
+    .batch-summary { margin-top: 10px; }
+    .paste-hint { margin-bottom: 5px; }
+    .paste-preview { margin-top: 14px; }
+    .paste-preview h3 { margin: 0 0 7px; font-size: 14px; font-weight: 650; }
+    .paste-preview ol { margin: 0; padding: 3px 10px 3px 3.3em; border: 1px solid var(--stroke); border-radius: 8px; background: var(--canvas); font-size: 14px; }
+    .paste-preview li { padding: 6px 3px; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .paste-preview li + li { border-top: 1px solid var(--line); }
+    .paste-preview li::marker { color: var(--muted); }
+    .paste-preview li.is-overlong { color: var(--danger); }
     .settings-row input[type="range"] { width: min(130px, 32vw); margin: 0; accent-color: var(--accent); }
     .settings-toggle { accent-color: var(--accent); width: 17px; height: 17px; }
     .settings-hint, .settings-error { font-size: 13px; color: var(--muted); }
@@ -1188,9 +1233,47 @@
     "Сбросить сохранённый вид": ["Reset saved view", "Réinitialiser la vue enregistrée", "Restablecer vista guardada", "Gespeicherte Ansicht zurücksetzen"],
     "Вид проекта сброшен": ["Project view reset", "Vue du projet réinitialisée", "Vista del proyecto restablecida", "Projektansicht zurückgesetzt"],
     "Сохранённый вид применяется при открытии проекта.": ["The saved view is applied when you open this project.", "La vue enregistrée s’applique à l’ouverture du projet.", "La vista guardada se aplica al abrir el proyecto.", "Beim Öffnen des Projekts wird die gespeicherte Ansicht angewendet."],
-    "Сохраняются фильтры, сортировка и видимые колонки.": ["Saves filters, sorting and visible columns.", "Enregistre les filtres, le tri et les colonnes visibles.", "Guarda los filtros, el orden y las columnas visibles.", "Speichert Filter, Sortierung und sichtbare Spalten."],
+    "Сохраняются фильтры, сортировка, вид строк и колонки.": ["Saves filters, sorting, row density and columns.", "Enregistre les filtres, le tri, la densité des lignes et les colonnes.", "Guarda los filtros, el orden, la densidad de las filas y las columnas.", "Speichert Filter, Sortierung, Zeilendichte und Spalten."],
     "Настройки проекта сохранены": ["Project settings saved", "Paramètres du projet enregistrés", "Configuración del proyecto guardada", "Projekteinstellungen gespeichert"],
     "Не удалось сохранить настройки проекта.": ["Could not save project settings.", "Impossible d’enregistrer les paramètres du projet.", "No se pudo guardar la configuración del proyecto.", "Projekteinstellungen konnten nicht gespeichert werden."],
+    "Настройки таблицы": ["Table settings", "Paramètres du tableau", "Ajustes de la tabla", "Tabelleneinstellungen"],
+    "Вид строк": ["Row density", "Densité des lignes", "Densidad de las filas", "Zeilendichte"],
+    "Компактно": ["Compact", "Compact", "Compacto", "Kompakt"],
+    "Подробно": ["Detailed", "Détaillé", "Detallado", "Ausführlich"],
+    "Колонки": ["Columns", "Colonnes", "Columnas", "Spalten"],
+    "Дата создания": ["Date created", "Date de création", "Fecha de creación", "Erstellungsdatum"],
+    "Закрепить проект": ["Pin project", "Épingler le projet", "Fijar el proyecto", "Projekt anheften"],
+    "Открепить проект": ["Unpin project", "Détacher le projet", "Desfijar el proyecto", "Projekt lösen"],
+    "Проект закреплён": ["Project pinned", "Projet épinglé", "Proyecto fijado", "Projekt angeheftet"],
+    "Проект откреплён": ["Project unpinned", "Projet détaché", "Proyecto desfijado", "Projekt gelöst"],
+    "Вставить список": ["Paste a list", "Coller une liste", "Pegar una lista", "Liste einfügen"],
+    "Добавить задачи списком": ["Add a list of tasks", "Ajouter une liste de tâches", "Añadir una lista de tareas", "Aufgabenliste hinzufügen"],
+    "Список задач": ["Task list", "Liste de tâches", "Lista de tareas", "Aufgabenliste"],
+    "Нажми Enter для новой задачи. Длинное название может занимать несколько строк.": ["Press Enter to start a new task. A long title can wrap across several lines.", "Appuyez sur Entrée pour commencer une nouvelle tâche. Un titre long peut s’étendre sur plusieurs lignes.", "Pulsa Intro para empezar otra tarea. Un título largo puede ocupar varias líneas.", "Mit der Eingabetaste beginnst du eine neue Aufgabe. Ein langer Titel kann sich über mehrere Zeilen erstrecken."],
+    "Предпросмотр задач": ["Task preview", "Aperçu des tâches", "Vista previa de las tareas", "Aufgabenvorschau"],
+    "В задаче № {number} больше {limit} символов.": ["Task {number} has more than {limit} characters.", "La tâche n° {number} dépasse {limit} caractères.", "La tarea {number} supera los {limit} caracteres.", "Aufgabe {number} hat mehr als {limit} Zeichen."],
+    "Добавить задачи ({count})": ["Add tasks ({count})", "Ajouter les tâches ({count})", "Añadir tareas ({count})", "Aufgaben hinzufügen ({count})"],
+    "Создано задач — {count}": ["Tasks created: {count}", "Tâches créées : {count}", "Tareas creadas: {count}", "Erstellte Aufgaben: {count}"],
+    "Выделить": ["Select", "Sélectionner", "Seleccionar", "Auswählen"],
+    "Завершить выделение": ["Exit selection mode", "Quitter le mode de sélection", "Salir del modo de selección", "Auswahlmodus beenden"],
+    "Выбрать задачу": ["Select task", "Sélectionner la tâche", "Seleccionar tarea", "Aufgabe auswählen"],
+    "Выбрано задач — {count}": ["Tasks selected: {count}", "Tâches sélectionnées : {count}", "Tareas seleccionadas: {count}", "Ausgewählte Aufgaben: {count}"],
+    "Перенести": ["Move", "Déplacer", "Mover", "Verschieben"],
+    "Куда перенести задачи": ["Move tasks to", "Déplacer les tâches vers", "Mover las tareas a", "Aufgaben verschieben nach"],
+    "Перенести задачи ({count})": ["Move tasks ({count})", "Déplacer les tâches ({count})", "Mover tareas ({count})", "Aufgaben verschieben ({count})"],
+    "Вместе с выбранными перенесутся связанные задачи ({count}).": ["Related tasks will move with your selection ({count}).", "Les tâches liées seront déplacées avec la sélection ({count}).", "Las tareas relacionadas se moverán con la selección ({count}).", "Verknüpfte Aufgaben werden mit der Auswahl verschoben ({count})."],
+    "Все выбранные задачи уже здесь.": ["All selected tasks are already here.", "Toutes les tâches sélectionnées sont déjà ici.", "Todas las tareas seleccionadas ya están aquí.", "Alle ausgewählten Aufgaben sind bereits hier."],
+    "Перенесено задач — {count}": ["Tasks moved: {count}", "Tâches déplacées : {count}", "Tareas movidas: {count}", "Verschobene Aufgaben: {count}"],
+    "Назначить": ["Assign", "Assigner", "Asignar", "Zuweisen"],
+    "Назначить исполнителя": ["Assign tasks", "Assigner les tâches", "Asignar tareas", "Aufgaben zuweisen"],
+    "Применить к задачам ({count})": ["Apply to tasks ({count})", "Appliquer aux tâches ({count})", "Aplicar a las tareas ({count})", "Auf Aufgaben anwenden ({count})"],
+    "Изменён исполнитель у задач — {count}": ["Task assignments changed: {count}", "Attributions modifiées : {count}", "Asignaciones modificadas: {count}", "Geänderte Aufgabenzuweisungen: {count}"],
+    "У всех выбранных задач уже такой исполнитель.": ["All selected tasks already have this assignee.", "Toutes les tâches sélectionnées ont déjà ce responsable.", "Todas las tareas seleccionadas ya tienen esta persona asignada.", "Dieser Person sind bereits alle ausgewählten Aufgaben zugewiesen."],
+    "Все выбранные задачи уже в «Моих задачах».": ["All selected tasks are already in My Tasks.", "Toutes les tâches sélectionnées sont déjà dans Mes tâches.", "Todas las tareas seleccionadas ya están en Mis tareas.", "Alle ausgewählten Aufgaben sind bereits unter Meine Aufgaben."],
+    "Версия приложения": ["App version", "Version de l’application", "Versión de la aplicación", "App-Version"],
+    "Скопировать": ["Copy", "Copier", "Copiar", "Kopieren"],
+    "Версия скопирована": ["Version copied", "Version copiée", "Versión copiada", "Version kopiert"],
+    "Не удалось скопировать версию.": ["Could not copy the version.", "Impossible de copier la version.", "No se pudo copiar la versión.", "Die Version konnte nicht kopiert werden."],
     "Не удалось сохранить данные на диск": ["Could not save data to disk", "Impossible d’enregistrer les données sur le disque", "No se pudieron guardar los datos en el disco", "Die Daten konnten nicht auf dem Datenträger gespeichert werden"]
   }
   </script>
@@ -1222,6 +1305,14 @@
       pause: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 9v6m4-6v6"/>',
       edit: '<path d="m14 6 4 4m-13 9 4-.8L20 7l-3-3L5.8 15z"/>',
       check: '<path d="m5 12 4 4L19 6"/>',
+      pin: '<path d="m16 3 5 5-3.5.8-3.4 3.4-.5 3.8L8 10.4l3.8-.5 3.4-3.4L16 3Zm-5.2 10.2L3 21"/>',
+      pinOff: '<path d="m3 3 18 18M16 3l5 5-3.5.8-2 2M11 10l-3 .4L13.6 16l.4-2.5M11 13l-8 8"/>',
+      paste: '<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h3v16H5V5h3m0 6h8m-8 4h6"/>',
+      selectTasks: '<path d="m3 7 1.5 1.5L8 5m-5 12 1.5 1.5L8 15m3-8h10m-10 10h10"/>',
+      circle: '<circle cx="12" cy="12" r="8.5"/>',
+      circleCheck: '<circle cx="12" cy="12" r="8.5"/><path d="m8 12 2.5 2.5L16 9"/>',
+      move: '<path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4"/>',
+      copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
       menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
       sidebarClose: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-11-3 3 3 3"/>',
       sidebarOpen: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m5-11 3 3-3 3"/>',
@@ -1233,6 +1324,8 @@
     const preferencesKey = "checklist-ui-preferences";
     const desktopHost = window.checklistDesktopHost ?? window.chrome?.webview;
     const isMac = desktopHost?.platform === "macos";
+    const appVersion = window.checklistAppVersion || "";
+    const taskTitleLimit = 160;
     const themes = { graphite: "Графит", light: "Светлая", blue: "Синяя" };
     const taskColors = {
       red: ["Красный", "#d56d71"], amber: ["Янтарный", "#cb9849"], green: ["Зелёный", "#5aa582"],
@@ -1285,10 +1378,13 @@
       overdue: "Просроченные задачи", today: "Со сроком сегодня", soon: overviewMetrics.soon,
       undated: "Задачи без срока", paused: "На паузе с истёкшим сроком", open: "Открытые задачи"
     };
+    const rowDensities = { compact: "Компактно", detail: "Подробно" };
+    const optionalTaskColumns = { direction: "Направление", createdAt: "Дата создания", completedAt: "Выполнено", person: "Кому поручено" };
     const ui = {
       view: "bugs", selection: "bug-import", detailTab: "details", filter: "all", status: "", person: null, direction: null, sort: { active: null, closed: null },
       expandedTasks: new Map(), subtaskEntry: "",
-      projectsOpen: true, projectListScroll: 0, sidebarToolsOpen: false, historyOpen: true, peopleColumn: true, projectLayout: null, menuOpen: false,
+      projectsOpen: true, projectListScroll: 0, sidebarToolsOpen: false, historyOpen: true, menuOpen: false,
+      bulkMode: false, bulkSelected: new Set(),
       overview: { audience: "all", metric: "overdue", project: "" },
       contactForTask: false, toastTimer: 0
     };
@@ -1325,6 +1421,7 @@
     let lastClock = new Date();
     let lastDesktopReminders = "";
     let tableColumnBudget = Infinity;
+    let tableHasDirection = false;
     const measuredTableWidths = new WeakMap();
     const tableWidthObserver = new ResizeObserver(entries => {
       if (entries.some(({ target }) => measuredTableWidths.get(target) !== target.clientWidth)) measureColumnBudget();
@@ -1410,6 +1507,10 @@
         createdColumn: saved.createdColumn === true,
         historyByView: Object.fromEntries(Object.entries(saved.historyByView ?? {}).filter(([key, value]) =>
           /^(project|view):.+$/.test(key) && typeof value === "boolean")),
+        tableByView: Object.fromEntries(Object.entries(saved.tableByView ?? {}).filter(([key, layout]) =>
+          /^(project|view):.+$/.test(key) && layout && typeof layout === "object" && !Array.isArray(layout)
+          && (layout.density === undefined || Object.hasOwn(rowDensities, layout.density))
+          && Object.keys(optionalTaskColumns).every(column => layout[column] === undefined || typeof layout[column] === "boolean"))),
         reminderDefaults: Array.isArray(saved.reminderDefaults) ? saved.reminderDefaults.filter(validDefaultRule) : []
       };
     }
@@ -1460,7 +1561,7 @@
     }
 
     function fittedColumnWidths() {
-      const direction = Math.min(preferences.directionWidth, tableColumnBudget - panelLimits.task.min);
+      const direction = tableHasDirection ? Math.min(preferences.directionWidth, tableColumnBudget - panelLimits.task.min) : 0;
       const task = Math.min(preferences.taskWidth, tableColumnBudget - direction);
       return { task, direction };
     }
@@ -1472,10 +1573,12 @@
 
     function measureColumnBudget() {
       const scrollAreas = [...main.querySelectorAll(".table-scroll")];
+      tableHasDirection = Boolean(main.querySelector(".task-table th.direction-cell"));
       tableColumnBudget = Infinity;
       if (scrollAreas.length) {
-        const minimum = panelLimits.task.min + panelLimits.direction.min;
-        setTableWidths(panelLimits.task.min, panelLimits.direction.min);
+        const direction = tableHasDirection ? panelLimits.direction.min : 0;
+        const minimum = panelLimits.task.min + direction;
+        setTableWidths(panelLimits.task.min, direction);
         for (const area of scrollAreas) {
           const viewportWidth = area.clientWidth;
           measuredTableWidths.set(area, viewportWidth);
@@ -1662,6 +1765,7 @@
       const projectsWithOpenTasks = new Set(saved.tasks.filter(task => !isClosed(task)).map(task => task.projectId));
       for (const project of saved.projects) {
         project.directions ??= [];
+        if (project.pinned !== true) delete project.pinned;
         if (project.archivedAt !== undefined && (!validLocalMoment(project.archivedAt)
           || projectsWithOpenTasks.has(project.id))) delete project.archivedAt;
         if (project.iconImage !== undefined && !validProjectIconImage(project.iconImage)) delete project.iconImage;
@@ -2008,10 +2112,11 @@
       return views[ui.view]?.[1] ?? projectById(ui.view)?.icon ?? "folder";
     }
 
-    function navButton(id, label, prefix, { count = 0, project = false } = {}) {
+    function navButton(id, label, prefix, { count = 0, project = false, pinned = false } = {}) {
       const menuAttributes = project ? 'data-project-context aria-haspopup="menu" aria-controls="context-menu" aria-expanded="false"' : "";
       return `<button type="button" class="nav-button" data-view="${escapeHtml(id)}" title="${escapeHtml(label)}" ${menuAttributes} ${ui.view === id ? 'aria-current="page"' : ""}>
-        ${prefix}<span class="nav-name">${escapeHtml(label)}</span>${count ? `<span class="nav-count" aria-label="${t("Новых: {count}", { count })}">${count}</span>` : ""}
+        ${prefix}<span class="nav-name">${escapeHtml(label)}</span>${pinned ? icon("pin", "project-pin") + `<span class="sr-only">${t("Проект закреплён")}</span>` : ""}
+        ${count ? `<span class="nav-count" aria-label="${t("Новых: {count}", { count })}">${count}</span>` : ""}
       </button>`;
     }
 
@@ -2036,6 +2141,7 @@
       const oldList = sidebar.querySelector("#project-list");
       if (oldList?.clientHeight) ui.projectListScroll = oldList.scrollTop;
       const unread = unreadReminders();
+      const projects = activeProjects().sort((first, second) => Number(Boolean(second.pinned)) - Number(Boolean(first.pinned)));
       const showingArchive = ui.view === "project-archive" || Boolean(projectById(ui.view)?.archivedAt);
       sidebar.classList.toggle("is-open", ui.menuOpen);
       sidebar.innerHTML = `<div class="brand">
@@ -2058,7 +2164,7 @@
           </div>
           <div class="nav project-list" id="project-list" ${ui.projectsOpen ? "" : "hidden"}>
             ${navButton("all", t(views.all[0]), icon("grid"))}
-            ${activeProjects().map(project => navButton(project.id, project.name, projectIndicator(project), { project: true })).join("")}
+            ${projects.map(project => navButton(project.id, project.name, projectIndicator(project), { project: true, pinned: project.pinned })).join("")}
           </div>
         </nav>
         <div class="sidebar-bottom nav" ${ui.sidebarToolsOpen ? "data-tools-open" : ""}>
@@ -2082,7 +2188,7 @@
       const anchor = contextMenuAnchor;
       contextMenuAnchor = null;
       contextMenu.hidden = true;
-      if (anchor?.matches('[data-project-context], [data-action="saved-filters"]')) anchor.setAttribute("aria-expanded", "false");
+      if (anchor?.matches('[aria-controls="context-menu"]')) anchor.setAttribute("aria-expanded", "false");
       if (restoreFocus) anchor?.focus({ preventScroll: true });
     }
 
@@ -2090,9 +2196,29 @@
       const project = projectById(anchor.dataset.view);
       if (!project) return;
       const action = project.archivedAt ? "restore" : "archive";
-      showContextMenu(anchor, x, y, project.name, `<button type="button" role="menuitem" tabindex="-1" data-project-action="rename">${icon("edit")}${t("Переименовать проект")}</button>
+      const pinAction = project.archivedAt ? "" : `<button type="button" role="menuitem" tabindex="-1" data-project-action="pin">
+        ${icon(project.pinned ? "pinOff" : "pin")}${t(project.pinned ? "Открепить проект" : "Закрепить проект")}</button>`;
+      showContextMenu(anchor, x, y, project.name, `${pinAction}<button type="button" role="menuitem" tabindex="-1" data-project-action="rename">${icon("edit")}${t("Переименовать проект")}</button>
         <button type="button" role="menuitem" tabindex="-1" data-project-action="${action}">${icon("folder")}${t(project.archivedAt ? "Вернуть в активные" : "Архивировать проект")}</button>
         <button type="button" role="menuitem" tabindex="-1" data-project-action="delete">${icon("trash")}${t("Удалить проект")}</button>`);
+    }
+
+    function toggleProjectPin(project) {
+      if (project.archivedAt) return;
+      const updated = { ...project };
+      if (project.pinned) delete updated.pinned;
+      else updated.pinned = true;
+      const snapshot = { ...data, projects: data.projects.map(item => item === project ? updated : item) };
+      if (!saveData(snapshot)) {
+        showToast(t("Не удалось сохранить данные на диск"));
+        return;
+      }
+      data = snapshot;
+      renderSidebar();
+      const button = sidebar.querySelector(`[data-view="${CSS.escape(project.id)}"]`);
+      button?.scrollIntoView({ block: "nearest" });
+      button?.focus({ preventScroll: true });
+      showToast(t(updated.pinned ? "Проект закреплён" : "Проект откреплён"));
     }
 
     function colorSwatch(color) {
@@ -2109,19 +2235,27 @@
         <button type="button" role="menuitemradio" tabindex="-1" aria-checked="${!task.color}" data-task-color="">${colorSwatch()}${t("Снять цвет")}</button>`);
     }
 
-    function showContextMenu(anchor, x, y, label, content) {
+    function focusContextMenuItem(item) {
+      item?.focus({ preventScroll: true });
+      item?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
+    function showContextMenu(anchor, x, y, label, content, { alignRight = false, focus = "", scrollTop = 0 } = {}) {
       if (dialog.open) return;
       closeContextMenu();
       closePicker();
       contextMenuAnchor = anchor;
-      if (anchor.matches('[data-project-context], [data-action="saved-filters"]')) anchor.setAttribute("aria-expanded", "true");
+      if (anchor.matches('[aria-controls="context-menu"]')) anchor.setAttribute("aria-expanded", "true");
       contextMenu.classList.toggle("saved-filter-menu", anchor.dataset.action === "saved-filters");
+      contextMenu.classList.toggle("table-menu", anchor.dataset.action === "table-menu");
       contextMenu.setAttribute("aria-label", label);
       contextMenu.innerHTML = content;
       contextMenu.hidden = false;
-      contextMenu.style.left = Math.max(8, Math.min(x, innerWidth - contextMenu.offsetWidth - 8)) + "px";
+      const left = alignRight ? x - contextMenu.offsetWidth : x;
+      contextMenu.style.left = Math.max(8, Math.min(left, innerWidth - contextMenu.offsetWidth - 8)) + "px";
       contextMenu.style.top = Math.max(8, Math.min(y, innerHeight - contextMenu.offsetHeight - 8)) + "px";
-      contextMenu.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
+      contextMenu.scrollTop = scrollTop;
+      focusContextMenuItem(contextMenu.querySelector(focus || "button:not(:disabled)"));
     }
 
     function renderTopbar() {
@@ -2546,10 +2680,8 @@
               ${direction ? `<button type="button" class="icon-button" data-action="rename-direction" title="${t("Переименовать направление")}" aria-label="${t("Переименовать направление")}">${icon("edit")}</button>` : ""}
              </div>` : ""}
           <button type="button" class="button" data-action="saved-filters" aria-haspopup="menu" aria-expanded="false" aria-controls="context-menu">${t("Сохранённые")}${icon("down")}</button>
-          ${project ? `<button type="button" class="icon-button" data-action="toggle-people" aria-pressed="${peopleColumnShown()}" title="${t("Колонка «Кому поручено»")}" aria-label="${t("Колонка «Кому поручено»")}">${icon("people")}</button>` : ""}
-          <button type="button" class="icon-button" data-action="toggle-created" aria-pressed="${createdColumnShown()}" title="${t("Колонка «Создана»")}" aria-label="${t("Колонка «Создана»")}">${icon("clock")}</button>
-          ${project ? `<button type="button" class="icon-button" data-action="new-direction" aria-haspopup="dialog" aria-controls="dialog"
-            title="${t("Новое направление")}" aria-label="${t("Новое направление")}">${icon("plus")}</button>` : ""}
+          <button type="button" class="icon-button table-menu-trigger" data-action="table-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="context-menu"
+            aria-label="${t("Настройки таблицы")}" title="${t("Настройки таблицы")}">${icon("settings")}</button>
         </div>
       </div>`;
     }
@@ -2588,6 +2720,9 @@
         && (direction === null || (direction && typeof direction.id === "string" && typeof direction.projectId === "string"
           && Boolean(direction.id) === Boolean(direction.projectId)))
         && typeof view.peopleColumn === "boolean" && typeof view.createdColumn === "boolean"
+        && (view.directionColumn === undefined || typeof view.directionColumn === "boolean")
+        && (view.completedColumn === undefined || typeof view.completedColumn === "boolean")
+        && (view.density === undefined || Object.hasOwn(rowDensities, view.density))
         && view.sort && validSort(view.sort.active) && validSort(view.sort.closed));
     }
 
@@ -2603,18 +2738,67 @@
       };
     }
 
-    function useProjectLayout(preset) {
-      ui.projectLayout = preset ? { peopleColumn: preset.peopleColumn, createdColumn: preset.createdColumn } : null;
+    function useProjectSort(preset) {
       ui.sort = preset ? { ...preset.sort } : { active: null, closed: null };
+      const layout = tableLayout();
+      for (const section of ["active", "closed"]) {
+        if (layout[ui.sort[section]?.column] === false) ui.sort[section] = null;
+      }
     }
 
-    function peopleColumnShown() { return ui.projectLayout?.peopleColumn ?? ui.peopleColumn; }
-    function createdColumnShown() { return ui.projectLayout?.createdColumn ?? preferences.createdColumn; }
-    function projectColumnLayout() {
-      if (!ui.projectLayout && projectById(ui.view)) {
-        ui.projectLayout = { peopleColumn: ui.peopleColumn, createdColumn: preferences.createdColumn };
+    function tableLayout() {
+      const preset = projectById(ui.view)?.settings?.view;
+      return {
+        density: preset?.density ?? "compact",
+        direction: preset?.directionColumn ?? true,
+        createdAt: preset?.createdColumn ?? preferences.createdColumn,
+        completedAt: preset?.completedColumn ?? true,
+        person: preset?.peopleColumn ?? ui.view !== "mine",
+        ...preferences.tableByView[viewStorageKey(ui.view)]
+      };
+    }
+
+    function setTableLayout(key, value) {
+      const scope = viewStorageKey(ui.view);
+      preferences.tableByView[scope] = { ...preferences.tableByView[scope], [key]: value };
+      if (value === false) {
+        for (const section of ["active", "closed"]) {
+          if (ui.sort[section]?.column === key) ui.sort[section] = null;
+        }
       }
-      return ui.projectLayout;
+      savePreferences();
+      renderMain();
+    }
+
+    function openTableMenu(focus = "", scrollTop = 0) {
+      const anchor = main.querySelector('[data-action="table-menu"]');
+      if (!anchor) return;
+      if (contextMenuAnchor === anchor) {
+        closeContextMenu(true);
+        return;
+      }
+      const layout = tableLayout();
+      const densities = Object.entries(rowDensities).map(([density, label]) => {
+        const selected = layout.density === density;
+        return `<button type="button" role="menuitemradio" tabindex="-1" data-table-density="${density}" aria-checked="${selected}">
+          ${icon(selected ? "circleCheck" : "circle")}${t(label)}</button>`;
+      }).join("");
+      const columns = Object.entries(optionalTaskColumns).map(([column, label]) =>
+        `<button type="button" role="menuitemcheckbox" tabindex="-1" data-table-column="${column}" aria-checked="${layout[column]}">
+          <span class="menu-check">${icon("check")}</span>${t(label)}</button>`
+      ).join("");
+      const project = projectById(ui.view);
+      const selectTasks = !project?.archivedAt && activeProjects().length
+        ? `<button type="button" role="menuitem" tabindex="-1" data-action="toggle-bulk">
+          ${icon(ui.bulkMode ? "close" : "selectTasks")}${t(ui.bulkMode ? "Завершить выделение" : "Выделить")}</button>` : "";
+      const addDirection = project && !project.archivedAt
+        ? `<button type="button" role="menuitem" tabindex="-1" data-action="new-direction" aria-haspopup="dialog" aria-controls="dialog">
+          ${icon("plus")}${t("Новое направление")}</button>` : "";
+      const content = `<div class="menu-label" aria-hidden="true">${t("Вид строк")}</div>${densities}
+        <div class="menu-label" aria-hidden="true">${t("Колонки")}</div>${columns}
+        ${selectTasks || addDirection ? '<div class="menu-divider" role="separator"></div>' + selectTasks + addDirection : ""}`;
+      const bounds = anchor.getBoundingClientRect();
+      showContextMenu(anchor, bounds.right, bounds.bottom + 4, t("Настройки таблицы"), content, { alignRight: true, focus, scrollTop });
     }
 
     function savedFilterAvailable(item) {
@@ -2758,18 +2942,65 @@
       const label = parentId ? t("Добавить подзадачу") : t("Добавить задачу");
       const id = parentId ? "subtask-title-" + parentId : "quick-title";
       return `<form class="quick-add" data-form="${parentId ? "quick-subtask" : "quick-task"}" data-parent-id="${escapeHtml(parentId)}" novalidate>
-        ${icon("plus")}<div class="field quick-field"><input type="text" id="${escapeHtml(id)}" name="title" placeholder="${label}…" aria-label="${label}" maxlength="160" autocomplete="off" required></div>
+        ${icon("plus")}<div class="field quick-field"><input type="text" id="${escapeHtml(id)}" name="title" placeholder="${label}…" aria-label="${label}" maxlength="${taskTitleLimit}" autocomplete="off" required></div>
         <button type="submit" class="small-button">${t("Добавить")}</button>
       </form>`;
     }
 
-    function table(groups, closed, now) {
+    function bulkCountLabel() {
+      return t("Выбрано задач — {count}", { count: localeFormats.number.format(ui.bulkSelected.size) });
+    }
+
+    function renderBulkActions() {
+      const disabled = ui.bulkSelected.size ? "" : "disabled";
+      return `<div class="bulk-actions">
+        <p class="bulk-count" aria-live="polite">${bulkCountLabel()}</p>
+        <button class="button" type="button" data-action="bulk-move" aria-haspopup="dialog" ${disabled}>${icon("move")}${t("Перенести")}</button>
+        <button class="button" type="button" data-action="bulk-assign" aria-haspopup="dialog" ${disabled}>${icon("user")}${t("Назначить")}</button>
+        <button class="icon-button" type="button" data-action="toggle-bulk" aria-label="${t("Завершить выделение")}"
+          title="${t("Завершить выделение")}">${icon("close")}</button>
+      </div>`;
+    }
+
+    function clearBulkSelection() {
+      ui.bulkMode = false;
+      ui.bulkSelected.clear();
+    }
+
+    function pruneBulkSelection(groups) {
+      if (!ui.bulkSelected.size) return;
+      const visible = new Set([...groups.active, ...groups.closed].flatMap(({ root, children }) => [root.id, ...children.map(task => task.id)]));
+      for (const id of ui.bulkSelected) {
+        if (!visible.has(id)) ui.bulkSelected.delete(id);
+      }
+    }
+
+    function toggleBulkMode() {
+      ui.bulkMode = !ui.bulkMode;
+      ui.bulkSelected.clear();
+      renderMain();
+      main.querySelector('[data-action="table-menu"]')?.focus({ preventScroll: true });
+    }
+
+    function toggleBulkTask(button) {
+      if (!ui.bulkMode) return;
+      const id = button.dataset.bulkId;
+      const selected = !ui.bulkSelected.has(id);
+      if (selected) ui.bulkSelected.add(id);
+      else ui.bulkSelected.delete(id);
+      button.setAttribute("aria-pressed", String(selected));
+      button.innerHTML = icon(selected ? "circleCheck" : "circle");
+      button.closest(".task-row").classList.toggle("is-bulk-selected", selected);
+      main.querySelector(".bulk-count").textContent = bulkCountLabel();
+      for (const action of main.querySelectorAll('.bulk-actions button[aria-haspopup="dialog"]')) action.disabled = !ui.bulkSelected.size;
+    }
+
+    function table(groups, closed, now, layout) {
       const showProject = !projectById(ui.view);
-      const showPerson = ["all", "assigned", "paused"].includes(ui.view) || (!showProject && peopleColumnShown());
       const section = closed ? "closed" : "active";
-      const columns = ["title", ...(showProject ? ["project"] : []), "direction",
-        ...(createdColumnShown() ? ["createdAt"] : []), "due", "completedAt", "status"];
-      if (showPerson) columns.push("person");
+      const columns = ["title", ...(showProject ? ["project"] : []), ...(layout.direction ? ["direction"] : []),
+        ...(layout.createdAt ? ["createdAt"] : []), "due", ...(layout.completedAt ? ["completedAt"] : []),
+        "status", ...(layout.person ? ["person"] : [])];
       if (!groups.length) return `<p class="empty">${closed ? t("Нет закрытых задач по этому фильтру.") : t("Нет задач по этому фильтру.")}</p>`;
 
       function taskRow(task, branch = "") {
@@ -2783,24 +3014,29 @@
         const taskId = escapeHtml(task.id);
         const title = escapeHtml(task.title);
         const color = Object.hasOwn(taskColors, task.color) ? taskColors[task.color][1] : "";
-        return `<tr class="task-row${ui.selection === task.id ? " is-selected" : ""}${isClosed(task) ? " in-history" : ""}${task.parentId ? " is-child" : ""}${color ? " has-color" : ""}"
+        const selected = ui.bulkSelected.has(task.id);
+        const rowControl = ui.bulkMode && !project?.archivedAt
+          ? `<button class="bulk-select" type="button" data-action="bulk-select-task" data-bulk-id="${taskId}" aria-pressed="${selected}"
+              aria-label="${t("Выбрать задачу")} · ${title}">${icon(selected ? "circleCheck" : "circle")}</button>`
+          : `<input class="check" type="checkbox" data-complete="${taskId}" aria-label="${completed ? t("Снять отметку о выполнении") : t("Выполнить")}: ${title}" ${completed ? "checked" : ""} ${blocked ? `disabled title="${t(blocked)}"` : ""}>`;
+        return `<tr class="task-row${ui.selection === task.id ? " is-selected" : ""}${selected ? " is-bulk-selected" : ""}${isClosed(task) ? " in-history" : ""}${task.parentId ? " is-child" : ""}${color ? " has-color" : ""}"
           id="row-${taskId}"${color ? ` style="--task-color: ${color}"` : ""}>
-          <td class="check-cell"><input class="check" type="checkbox" data-complete="${taskId}" aria-label="${completed ? t("Снять отметку о выполнении") : t("Выполнить")}: ${title}" ${completed ? "checked" : ""} ${blocked ? `disabled title="${t(blocked)}"` : ""}></td>
-          <td class="task-cell"><div class="task-label">${branch}<button type="button" class="task-name" data-task="${taskId}" aria-expanded="${ui.selection === task.id}"><span>${title}</span>${task.reminderRules.length && !isClosed(task) ? icon("bell", "row-bell") : ""}</button></div></td>
+          <td class="check-cell">${rowControl}</td>
+          <td class="task-cell"><div class="task-label">${branch}<button type="button" class="task-name" data-task="${taskId}" title="${title}" aria-expanded="${ui.selection === task.id}"><span>${title}</span>${task.reminderRules.length && !isClosed(task) ? icon("bell", "row-bell") : ""}</button></div></td>
           ${showProject ? `<td class="project-cell" title="${escapeHtml(project?.name)}">${project ? projectIndicator(project) + escapeHtml(project.name) : "—"}</td>` : ""}
-          <td class="direction-cell" title="${escapeHtml(direction?.name ?? t("Без направления"))}">${direction ? escapeHtml(direction.name) : '<span class="dash">—</span>'}</td>
-          ${createdColumnShown() ? `<td class="date-cell">${renderDate(task.createdAt)}</td>` : ""}
+          ${layout.direction ? `<td class="direction-cell" title="${escapeHtml(direction?.name ?? t("Без направления"))}">${direction ? escapeHtml(direction.name) : '<span class="dash">—</span>'}</td>` : ""}
+          ${layout.createdAt ? `<td class="date-cell">${renderDate(task.createdAt)}</td>` : ""}
           <td class="date-cell"><button class="due-cell-button" type="button" data-edit-due="${taskId}"
             title="${t("Изменить срок")}" aria-label="${t("Изменить срок")} · ${title} · ${escapeHtml(fullDate(task.due) || t("Без срока"))}">${renderDate(task.due, dateKind)}${icon("calendar")}</button></td>
-          <td class="date-cell">${renderDate(task.completedAt)}</td>
+          ${layout.completedAt ? `<td class="date-cell">${renderDate(task.completedAt)}</td>` : ""}
           <td class="status-cell">${renderStatus(task)}</td>
-          ${showPerson ? `<td class="person-cell" title="${escapeHtml(personLabel(person))}">${person ? escapeHtml(personLabel(person, true)) : '<span class="dash">—</span>'}</td>` : ""}
+          ${layout.person ? `<td class="person-cell" title="${escapeHtml(personLabel(person))}">${person ? escapeHtml(personLabel(person, true)) : '<span class="dash">—</span>'}</td>` : ""}
         </tr>`;
       }
 
-      return `<div class="table-scroll"><table class="with-directions" aria-label="${closed ? t("Закрытые задачи") : t("Задачи")}">
+      return `<div class="table-scroll"><table class="task-table" data-density="${layout.density}" aria-label="${closed ? t("Закрытые задачи") : t("Задачи")}">
         <thead><tr>
-          <th class="check-cell" scope="col"><span class="sr-only">${t("Готово")}</span></th>
+          <th class="check-cell" scope="col"><span class="sr-only">${t(ui.bulkMode ? "Выделить" : "Готово")}</span></th>
           ${columns.map(column => sortHeader(column, section)).join("")}
         </tr></thead>
         <tbody>${groups.map(({ root, rootMatches, children }) => {
@@ -3032,12 +3268,14 @@
       const now = new Date();
       const project = projectById(ui.view);
       const archived = Boolean(project?.archivedAt);
+      const layout = tableLayout();
       const allTasks = viewTasks();
       const tasks = allTasks.filter(matchesStatus);
       const active = tasks.filter(task => !isClosed(task));
       const closed = tasks.filter(isClosed);
       const visible = tasks.filter(task => visibleTask(task, now));
       const groups = groupTaskSections(visible);
+      pruneBulkSelection(groups);
       const closedCount = groups.closed.reduce((count, group) => count + Number(group.rootMatches) + group.children.length, 0);
       const onlyClosed = archived || ["done", "canceled"].includes(ui.status);
       const regularView = !ui.status && ui.view !== "paused";
@@ -3046,18 +3284,20 @@
         : plural(visible.length, ["задача", "задачи", "задач"]);
       const action = archived ? `<button class="button" type="button" data-action="project-restore" data-project-id="${escapeHtml(project.id)}">${t("Вернуть в активные")}</button>`
         : !activeProjects().length ? `<button class="button primary" type="button" data-action="new-project">${icon("plus")}${t("Новый проект")}</button>`
-        : ui.view === "paused" ? "" : `<button class="button primary" type="button" data-action="new-task">${icon("plus")}${t("Новая задача")}</button>`;
+        : ui.view === "paused" ? "" : `<button class="button" type="button" data-action="paste-tasks" aria-haspopup="dialog">${icon("paste")}${t("Вставить список")}</button>
+          <button class="button primary" type="button" data-action="new-task">${icon("plus")}${t("Новая задача")}</button>`;
       main.innerHTML = `<div class="main-inner task-list-inner">
         ${header(summary, action ? `<div class="heading-actions">${action}</div>` : "", project ? allTasks : null)}${toolbar()}
+        ${ui.bulkMode ? renderBulkActions() : ""}
         ${onlyClosed ? "" : `<section class="table-card" aria-label="${t("Задачи")}">
-          ${table(groups.active, false, now)}
+          ${table(groups.active, false, now, layout)}
           ${project ? quickTaskForm() : ""}
         </section>`}
         ${ui.view !== "paused" && (onlyClosed || !ui.status || ui.status === "all") ? `<section class="history-card">
           <button type="button" class="history-toggle" data-action="history" aria-expanded="${ui.historyOpen}" aria-controls="closed-tasks">
             ${icon(ui.historyOpen ? "down" : "right")}<strong>${t("Закрытые")}</strong><span class="section-count">${closedCount}</span>
           </button>
-          <div id="closed-tasks" ${ui.historyOpen ? "" : "hidden"}>${table(groups.closed, true, now)}</div>
+          <div id="closed-tasks" ${ui.historyOpen ? "" : "hidden"}>${table(groups.closed, true, now, layout)}</div>
         </section>` : ""}
       </div>`;
       syncSearchSelects(main);
@@ -3635,7 +3875,7 @@
         <form id="task-edit-form" class="detail-form" data-form="edit-task" data-id="${escapeHtml(task.id)}" novalidate>
           <div class="detail-fields">
             ${parent ? `<button type="button" class="task-parent" data-jump="${escapeHtml(parent.id)}">${t("Основная задача")} · ${escapeHtml(parent.title)}</button>` : ""}
-            ${countedTaskField(t("Название"), "task-title", "title", task.title, 2, 160, 'class="title-input" required')}
+            ${countedTaskField(t("Название"), "task-title", "title", task.title, 2, taskTitleLimit, 'class="title-input" required')}
             ${countedTaskField(t("Описание"), "task-description", "description", task.description, 4, 4000, `placeholder="${t("Добавить подробности…")}"`)}
             ${parent || project.archivedAt ? "" : `<button type="button" class="button detail-add-subtask" data-action="add-subtask">${icon("plus")}${t("Добавить подзадачу")}</button>`}
             <hr class="detail-divider">
@@ -3917,15 +4157,16 @@
       renderDetail();
     }
 
-    function historyViewKey(view) {
+    function viewStorageKey(view) {
       return (projectById(view) ? "project:" : "view:") + view;
     }
 
     function preferredHistoryOpen(view) {
-      return preferences.historyByView[historyViewKey(view)] ?? true;
+      return preferences.historyByView[viewStorageKey(view)] ?? true;
     }
 
     function setTaskFilters(criteria, revealClosed = false) {
+      clearBulkSelection();
       ui.filter = criteria?.filter ?? "all";
       ui.status = criteria?.status ?? "";
       ui.person = criteria?.person ?? null;
@@ -3943,7 +4184,7 @@
       const preset = projectViewPreset(project);
       setTaskFilters(criteria ?? (project?.archivedAt ? undefined : preset), Boolean(criteria));
       resetContextCollapses();
-      useProjectLayout(preset);
+      useProjectSort(preset);
       ui.menuOpen = false;
       renderAll();
       main.scrollTop = 0;
@@ -3957,12 +4198,14 @@
     }
 
     function revealTaskProject(task) {
-      if (ui.view !== task.projectId) {
-        useProjectLayout(projectViewPreset(projectById(task.projectId)));
+      const changedProject = ui.view !== task.projectId;
+      if (changedProject || !matchesDirection(task)) ui.direction = null;
+      ui.view = task.projectId;
+      if (changedProject) {
+        useProjectSort(projectViewPreset(projectById(task.projectId)));
         ui.historyOpen = preferredHistoryOpen(task.projectId);
       }
-      if (ui.view !== task.projectId || !matchesDirection(task)) ui.direction = null;
-      ui.view = task.projectId;
+      clearBulkSelection();
       ui.filter = "all";
       ui.status = taskStatus(task) === "paused" ? "paused" : "";
       ui.person = null;
@@ -4417,7 +4660,7 @@
       const iconField = field(t("Иконка"), selectBox('id="project-settings-icon" name="icon"', iconsForProject), "project-settings-icon");
       const reminderMode = project.defaultReminders?.enabled === true ? "Свои правила для проекта" : "В этом проекте действуют общие правила.";
       const hasView = Boolean(project.settings?.view);
-      const viewHint = hasView ? "Сохранённый вид применяется при открытии проекта." : "Сохраняются фильтры, сортировка и видимые колонки.";
+      const viewHint = hasView ? "Сохранённый вид применяется при открытии проекта." : "Сохраняются фильтры, сортировка, вид строк и колонки.";
       const status = field(t("Стартовый статус"), selectBox('id="project-default-status" name="status"', startingStatusOptions(startingStatus, true)), "project-default-status");
       const person = field(t("Кому поручено"), selectBox('id="project-default-person" name="personId"', personOptions(draft.personId ?? defaults.personId ?? "")), "project-default-person");
       const direction = field(t("Направление"), selectBox('id="project-default-direction" name="directionId"', directionOptions(project, draft.directionId ?? defaults.directionId ?? "")), "project-default-direction");
@@ -4581,10 +4824,16 @@
       const settings = { ...project.settings };
       if (remember) {
         const { filter, status, person, direction } = currentFilterCriteria();
-        settings.view = { filter, status, person, direction, sort: { ...ui.sort }, peopleColumn: peopleColumnShown(), createdColumn: createdColumnShown() };
+        const layout = tableLayout();
+        settings.view = { filter, status, person, direction, sort: { ...ui.sort }, density: layout.density,
+          peopleColumn: layout.person, createdColumn: layout.createdAt, directionColumn: layout.direction, completedColumn: layout.completedAt };
       } else delete settings.view;
       if (!persistProjectSettings(project, settings)) return;
-      if (remember) ui.projectLayout = { peopleColumn: settings.view.peopleColumn, createdColumn: settings.view.createdColumn };
+      if (!remember) {
+        delete preferences.tableByView[viewStorageKey(project.id)];
+        savePreferences();
+        renderMain();
+      }
       rememberProjectSettings();
       openProjectSettings(project.id, true);
       dialog.querySelector('[data-action="project-save-view"]')?.focus({ preventScroll: true });
@@ -4806,7 +5055,7 @@
         quick.focus();
         return;
       }
-      const title = field(t("Название"), '<input id="new-task-title" name="title" maxlength="160" required autofocus autocomplete="off">', "new-task-title");
+      const title = field(t("Название"), `<input id="new-task-title" name="title" maxlength="${taskTitleLimit}" required autofocus autocomplete="off">`, "new-task-title");
       const project = activeProjectById(ui.view) ?? activeProjectById(ui.direction?.projectId) ?? projects[0];
       const defaults = taskDefaultsInContext(project);
       const projectField = field(t("Проект"), selectBox('id="new-task-project" name="project" required', projectOptions(project?.id ?? "")), "new-task-project");
@@ -4824,6 +5073,198 @@
       form.elements.person.value = personId;
       form.elements.status.value = status;
       syncSearchSelects(form);
+    }
+
+    function batchDestinationFields(project, directionId) {
+      const projectField = field(t("Проект"), selectBox('id="batch-project" name="project" required', projectOptions(project.id)), "batch-project");
+      const directionField = field(t("Направление"), selectBox('id="batch-direction" name="direction"', directionOptions(project, directionId)), "batch-direction");
+      return `<div class="field-grid">${projectField}${directionField}</div>`;
+    }
+
+    function batchSaveError() {
+      return `<p class="field-error batch-summary" data-batch-error role="alert" hidden>${t("Не удалось сохранить данные на диск")}</p>`;
+    }
+
+    function saveTaskBatch(form, tasks) {
+      const snapshot = { ...data, tasks };
+      if (!saveData(snapshot)) {
+        form.querySelector("[data-batch-error]").hidden = false;
+        return false;
+      }
+      data = snapshot;
+      return true;
+    }
+
+    function pastedTitles(value) {
+      return value.split(/\r\n?|\n/).map(title => title.trim()).filter(Boolean);
+    }
+
+    function pastedTitleError(titles) {
+      const invalid = titles.findIndex(title => title.length > taskTitleLimit);
+      return invalid < 0 ? "" : t("В задаче № {number} больше {limit} символов.", {
+        number: localeFormats.number.format(invalid + 1), limit: taskTitleLimit
+      });
+    }
+
+    function openPasteTasks() {
+      const project = activeProjectById(ui.view) ?? activeProjectById(ui.direction?.projectId) ?? activeProjects()[0];
+      if (!project || projectById(ui.view)?.archivedAt) return;
+      const destination = batchDestinationFields(project, taskDefaultsInContext(project).directionId);
+      const text = `<div class="field">
+        <label class="field-label" for="paste-titles">${t("Список задач")}</label>
+        <p id="paste-hint" class="settings-hint paste-hint">${t("Нажми Enter для новой задачи. Длинное название может занимать несколько строк.")}</p>
+        <textarea id="paste-titles" rows="4" name="titles" wrap="soft" aria-describedby="paste-hint" required autofocus></textarea>
+      </div>`;
+      const preview = `<section class="paste-preview" data-paste-preview aria-labelledby="paste-preview-title" hidden>
+        <h3 id="paste-preview-title">${t("Предпросмотр задач")}</h3><ol></ol>
+      </section>`;
+      formDialog(t("Добавить задачи списком"), "paste-tasks", destination + text + preview + batchSaveError(), t("Добавить"));
+    }
+
+    function updatePasteTasks(form) {
+      const input = form.elements.titles;
+      const titles = pastedTitles(input.value);
+      const preview = form.querySelector("[data-paste-preview]");
+      preview.hidden = !titles.length;
+      preview.querySelector("ol").innerHTML = titles.map(title =>
+        `<li${title.length > taskTitleLimit ? ' class="is-overlong"' : ""}>${escapeHtml(title)}</li>`
+      ).join("");
+      const submit = form.querySelector('[type="submit"]');
+      submit.textContent = titles.length ? t("Добавить задачи ({count})", { count: localeFormats.number.format(titles.length) }) : t("Добавить");
+      const error = pastedTitleError(titles);
+      if (error || input.hasAttribute("aria-invalid")) setFieldError(input, error || (titles.length ? "" : t("Обязательно для заполнения")));
+    }
+
+    function savePastedTasks(form) {
+      const project = activeProjectById(form.elements.project.value);
+      if (!project) {
+        setFieldError(form.elements.project, t("Выбери активный проект."));
+        form.elements.project.focus();
+        return;
+      }
+      const options = { ...taskDefaultsInContext(project), projectId: project.id, directionId: form.elements.direction.value };
+      const tasks = pastedTitles(form.elements.titles.value).map(title => createTask(title, options));
+      if (!saveTaskBatch(form, [...data.tasks, ...tasks])) return;
+      dialog.close();
+      renderMain();
+      main.querySelector('[data-action="paste-tasks"]')?.focus({ preventScroll: true });
+      const message = t("Создано задач — {count}", { count: localeFormats.number.format(tasks.length) });
+      showToast(`${message} · ${project.name}`, t("Открыть"), () => selectTask(tasks[0].id, true));
+    }
+
+    function selectedBulkTasks() {
+      return data.tasks.filter(task => ui.bulkSelected.has(task.id) && activeProjectById(task.projectId));
+    }
+
+    function tasksToMove(projectId, directionId) {
+      const roots = new Set(selectedBulkTasks().map(task => task.parentId || task.id));
+      return data.tasks.filter(task => roots.has(task.parentId || task.id)
+        && (task.projectId !== projectId || task.directionId !== directionId));
+    }
+
+    function updateBulkMove(form) {
+      const tasks = tasksToMove(form.elements.project.value, form.elements.direction.value);
+      const additional = tasks.filter(task => !ui.bulkSelected.has(task.id)).length;
+      const summary = form.querySelector("[data-batch-summary]");
+      summary.textContent = additional ? t("Вместе с выбранными перенесутся связанные задачи ({count}).",
+        { count: localeFormats.number.format(additional) }) : tasks.length ? "" : t("Все выбранные задачи уже здесь.");
+      summary.hidden = !summary.textContent;
+      const submit = form.querySelector('[type="submit"]');
+      submit.textContent = tasks.length ? t("Перенести задачи ({count})", { count: localeFormats.number.format(tasks.length) }) : t("Перенести");
+      submit.disabled = !tasks.length;
+    }
+
+    function openBulkMove() {
+      const tasks = selectedBulkTasks();
+      if (!tasks.length) return;
+      const project = activeProjectById(ui.view) ?? activeProjectById(tasks[0].projectId);
+      const currentDirection = tasks[0].directionId;
+      const directionId = tasks.every(task => task.projectId === project.id && task.directionId === currentDirection)
+        ? currentDirection : projectTaskDefaults(project).directionId;
+      formDialog(t("Куда перенести задачи"), "bulk-move", batchDestinationFields(project, directionId)
+        + '<p class="settings-hint batch-summary" data-batch-summary role="status" hidden></p>' + batchSaveError(), t("Перенести"));
+      const form = dialog.querySelector("form");
+      updateBulkMove(form);
+      form.elements.project.focus();
+    }
+
+    function tasksToAssign(value) {
+      if (!value.startsWith("person:")) return [];
+      const personId = value.slice("person:".length);
+      if (personId && !personById(personId)) return [];
+      return selectedBulkTasks().filter(task => (task.personId || "") !== personId);
+    }
+
+    function updateBulkAssign(form) {
+      const value = form.elements.person.value;
+      const count = tasksToAssign(value).length;
+      const summary = form.querySelector("[data-batch-summary]");
+      summary.textContent = t(value === "person:" ? "Все выбранные задачи уже в «Моих задачах»." : "У всех выбранных задач уже такой исполнитель.");
+      summary.hidden = !value || Boolean(count);
+      const submit = form.querySelector('[type="submit"]');
+      submit.textContent = count ? t("Применить к задачам ({count})", { count: localeFormats.number.format(count) }) : t("Назначить");
+      submit.disabled = !count;
+    }
+
+    function openBulkAssign() {
+      const tasks = selectedBulkTasks();
+      if (!tasks.length) return;
+      const personId = tasks[0].personId || "";
+      const selected = tasks.every(task => (task.personId || "") === personId) ? "person:" + personId : "";
+      const options = option("", t("Выбрать человека"), selected) + option("person:", t("Мои задачи"), selected)
+        + personRecords(selected, "", "person:");
+      const person = field(t("Кому поручено"), selectBox('id="bulk-person" name="person" required autofocus', options), "bulk-person");
+      formDialog(t("Назначить исполнителя"), "bulk-assign", person
+        + '<p class="settings-hint batch-summary" data-batch-summary role="status" hidden></p>' + batchSaveError(), t("Назначить"));
+      updateBulkAssign(dialog.querySelector("form"));
+    }
+
+    function refreshBatchedTaskCard(previous, task) {
+      const form = detail.querySelector('[data-form="edit-task"]');
+      if (!form || form.dataset.id !== task.id) return;
+      const { project, direction, person } = form.elements;
+      if ((previous.projectId !== task.projectId || previous.directionId !== task.directionId)
+        && project.value === previous.projectId && direction.value === previous.directionId) {
+        project.value = task.projectId;
+        syncSearchSelect(project);
+        replaceSelectOptions(direction, directionOptions(projectById(task.projectId), task.directionId));
+      }
+      if (person.value === (previous.personId || "") && previous.personId !== task.personId) {
+        person.value = task.personId;
+        syncSearchSelect(person);
+      }
+      detail.querySelector("#task-pane-journal").innerHTML = renderJournal(task);
+    }
+
+    function saveBulkTasks(form) {
+      const isMove = form.dataset.form === "bulk-move";
+      const project = isMove ? activeProjectById(form.elements.project.value) : null;
+      if (isMove && !project) {
+        setFieldError(form.elements.project, t("Выбери активный проект."));
+        form.elements.project.focus();
+        return;
+      }
+      const directionId = isMove ? directionById(project.id, form.elements.direction.value)?.id ?? "" : "";
+      const affected = isMove ? tasksToMove(project.id, directionId) : tasksToAssign(form.elements.person.value);
+      if (!affected.length) return;
+      const at = localMoment();
+      const patch = isMove ? { projectId: project.id, directionId } : { personId: form.elements.person.value.slice("person:".length) };
+      const updated = new Map(affected.map(task => {
+        const next = { ...task, ...patch };
+        if (!isMove) recordTaskChanges(next, task, at);
+        return [task.id, next];
+      }));
+      if (!saveTaskBatch(form, data.tasks.map(task => updated.get(task.id) ?? task))) return;
+      const previous = affected.find(task => task.id === ui.selection);
+      if (previous) refreshBatchedTaskCard(previous, updated.get(previous.id));
+      clearBulkSelection();
+      dialog.close();
+      if (isMove) renderSidebar();
+      renderMain();
+      main.querySelector('[data-action="table-menu"]')?.focus({ preventScroll: true });
+      const message = t(isMove ? "Перенесено задач — {count}" : "Изменён исполнитель у задач — {count}",
+        { count: localeFormats.number.format(affected.length) });
+      showToast(isMove ? `${message} · ${project.name}` : message);
     }
 
     function recurringNextLabel(rule, now) {
@@ -5142,6 +5583,10 @@
             <input id="backup-file" type="file" accept=".json,application/json" hidden>
           </div>
         </section>
+        ${appVersion ? `<div class="settings-row settings-version">
+          <span id="version-label">${t("Версия приложения")}</span><output aria-labelledby="version-label">${escapeHtml(appVersion)}</output>
+          <button class="button" type="button" data-action="copy-version">${icon("copy")}${t("Скопировать")}</button>
+        </div>` : ""}
         <p class="settings-error" id="settings-feedback" role="status" hidden></p>
       </div><div class="dialog-footer"><button class="button primary" type="button" data-action="close-dialog">${t("Готово")}</button></div>`, true);
       postDesktop("getSettings");
@@ -5280,6 +5725,7 @@
       return projects.size === saved.projects.length && tasks.size === saved.tasks.length && peopleIds.size === saved.people.length
         && saved.projects.every(project => Object.hasOwn(icons, project.icon) && /^#[0-9a-f]{6}$/i.test(project.color)
           && (project.archivedAt === undefined || validLocalMoment(project.archivedAt))
+          && (project.pinned === undefined || typeof project.pinned === "boolean")
           && (project.iconImage === undefined || validProjectIconImage(project.iconImage))
           && validDirections(project.directions) && (project.defaultReminders === undefined || validProjectReminderDefaults(project.defaultReminders))
           && (project.settings === undefined || validProjectSettings(project.settings)))
@@ -5447,16 +5893,6 @@
       selectTask(button.dataset.jump, true);
     }
 
-    function refreshColumnToggle(column, shown, action) {
-      if (!shown) {
-        for (const section of ["active", "closed"]) {
-          if (ui.sort[section]?.column === column) ui.sort[section] = null;
-        }
-      }
-      renderMain();
-      main.querySelector(`[data-action="${action}"]`).focus({ preventScroll: true });
-    }
-
     function performAction(action, button) {
       switch (action) {
         case "toggle-sidebar": {
@@ -5519,7 +5955,10 @@
           break;
         case "project-save-view": saveProjectView(true); break;
         case "project-clear-view": saveProjectView(false); break;
-        case "new-direction": openDirectionForm(); break;
+        case "new-direction":
+          closeContextMenu(true);
+          openDirectionForm();
+          break;
         case "rename-direction": if (ui.direction?.id) openDirectionForm(ui.direction.id); break;
         case "delete-direction": openDirectionDeletion(); break;
         case "delete-person": openPersonDeletion(); break;
@@ -5550,6 +5989,7 @@
           break;
         }
         case "settings": openSettings(); break;
+        case "copy-version": postDesktop("copyVersion"); break;
         case "export-backup": exportBackup(); break;
         case "import-backup":
           if (desktopHost) postDesktop("readBackup");
@@ -5565,23 +6005,16 @@
           break;
         case "open-search": openSearch(); break;
         case "new-task": openNewTask(); break;
+        case "paste-tasks": openPasteTasks(); break;
         case "add-subtask": openSubtaskEntry(); break;
-        case "toggle-people": {
-          const shown = !peopleColumnShown();
-          (projectColumnLayout() ?? ui).peopleColumn = shown;
-          refreshColumnToggle("person", shown, action);
-          break;
-        }
-        case "toggle-created": {
-          const shown = !createdColumnShown();
-          (projectColumnLayout() ?? preferences).createdColumn = shown;
-          if (!ui.projectLayout) savePreferences();
-          refreshColumnToggle("createdAt", shown, action);
-          break;
-        }
+        case "table-menu": openTableMenu(); break;
+        case "toggle-bulk": toggleBulkMode(); break;
+        case "bulk-select-task": toggleBulkTask(button); break;
+        case "bulk-move": openBulkMove(); break;
+        case "bulk-assign": openBulkAssign(); break;
         case "history":
           ui.historyOpen = !ui.historyOpen;
-          preferences.historyByView[historyViewKey(ui.view)] = ui.historyOpen;
+          preferences.historyByView[viewStorageKey(ui.view)] = ui.historyOpen;
           savePreferences();
           renderMain();
           main.querySelector('[data-action="history"]').focus();
@@ -5633,6 +6066,7 @@
         setView(view);
         sidebar.querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
       } else if (filter) {
+        if (ui.filter !== filter) clearBulkSelection();
         ui.filter = filter;
         resetContextCollapses();
         renderMain();
@@ -5707,6 +6141,17 @@
     }, { capture: true });
 
     contextMenu.addEventListener("click", event => {
+      const tableOption = event.target.closest("[data-table-column], [data-table-density]");
+      if (tableOption) {
+        const { tableColumn, tableDensity } = tableOption.dataset;
+        const layout = tableLayout();
+        if (tableDensity === layout.density) return;
+        const scrollTop = contextMenu.scrollTop;
+        setTableLayout(tableColumn ?? "density", tableColumn ? !layout[tableColumn] : tableDensity);
+        const focus = tableColumn ? `[data-table-column="${tableColumn}"]` : `[data-table-density="${tableDensity}"]`;
+        openTableMenu(focus, scrollTop);
+        return;
+      }
       const filter = event.target.closest("[data-saved-filter]");
       if (filter && !filter.disabled) {
         applySavedFilter(filter.dataset.savedFilter);
@@ -5736,6 +6181,7 @@
       if (action === "delete") openProjectDeletion(project);
       else if (action === "archive") openProjectArchive(project);
       else if (action === "restore") setProjectArchived(project.id, false);
+      else if (action === "pin") toggleProjectPin(project);
       else openProjectForm(project);
     });
 
@@ -5774,6 +6220,17 @@
         updateProjectDirections(control.form);
       } else if (control.id === "new-task-project") {
         updateNewTaskProject(control.form);
+      } else if (control.id === "batch-project") {
+        const form = control.form;
+        const project = activeProjectById(control.value);
+        const paste = form.dataset.form === "paste-tasks";
+        const defaults = paste ? taskDefaultsInContext(project) : projectTaskDefaults(project);
+        replaceSelectOptions(form.elements.direction, directionOptions(project, defaults.directionId));
+        if (!paste) updateBulkMove(form);
+      } else if (control.id === "batch-direction" && control.form.dataset.form === "bulk-move") {
+        updateBulkMove(control.form);
+      } else if (control.id === "bulk-person") {
+        updateBulkAssign(control.form);
       } else if (control.id === "recurring-project") {
         const form = control.form;
         const project = projectById(control.value);
@@ -5794,6 +6251,7 @@
       } else if (control.form?.dataset.form === "reminder-rule") {
         updateReminderEditor(control.form);
       } else if (control.dataset.control) {
+        clearBulkSelection();
         resetContextCollapses();
         if (control.dataset.control === "person") ui.person = control.value ? control.value.slice("person:".length) : null;
         if (control.dataset.control === "direction") ui.direction = control.value ? JSON.parse(control.value) : null;
@@ -5808,6 +6266,10 @@
 
     document.addEventListener("input", event => {
       const control = event.target;
+      if (control.id === "paste-titles") {
+        updatePasteTasks(control.form);
+        return;
+      }
       if (control.matches("[data-character-limit]")) updateCharacterCount(control);
       if (control.id === "search-input") renderSearch(control.value);
       if (control === selectSearchInput && searchSelect) renderSearchSelect();
@@ -5950,7 +6412,7 @@
           const current = items.indexOf(document.activeElement);
           const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1
             : (current + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
-          items[next].focus({ preventScroll: true });
+          focusContextMenuItem(items[next]);
           return;
         }
       }
@@ -5990,6 +6452,7 @@
       }
       if (event.key === "Escape" && !dialog.open) {
         if (ui.menuOpen) performAction("menu");
+        else if (ui.bulkMode) toggleBulkMode();
         else if (ui.selection) closeDetail();
       }
     });
@@ -6001,6 +6464,7 @@
         return t(control.min === "0" ? "Введите целое число не меньше 0." : "Введите целое число не меньше 1.");
       }
       if (validity.valueMissing || (control.required && !control.value.trim())) return t("Обязательно для заполнения");
+      if (control.id === "paste-titles") return pastedTitleError(pastedTitles(control.value));
       if (validity.patternMismatch) return t("Введите время в формате ЧЧ:ММ.");
       if (validity.rangeOverflow && control.type === "date") return t("Дата должна быть не позже сегодняшней.");
       return validity.valid ? "" : t("Проверьте значение поля.");
@@ -6061,6 +6525,13 @@
       const fields = new FormData(form);
       const text = name => String(fields.get(name) ?? "").trim();
       switch (form.dataset.form) {
+        case "paste-tasks":
+          savePastedTasks(form);
+          break;
+        case "bulk-move":
+        case "bulk-assign":
+          saveBulkTasks(form);
+          break;
         case "project-settings":
           saveProjectConfiguration(form);
           break;
@@ -6121,6 +6592,7 @@
           const task = addTask(title, { projectId: ui.view, ...taskDefaultsInContext(projectById(ui.view)) });
           if (!task) return;
           form.reset();
+          if (ui.filter !== "all" || ui.status) clearBulkSelection();
           ui.filter = "all";
           ui.status = "";
           resetContextCollapses();
@@ -6195,7 +6667,7 @@
           if (projectSettingsSession?.section === "directions") openProjectDirections();
           else {
             dialog.close();
-            main.querySelector(existing ? '[data-action="rename-direction"]' : '[data-action="new-direction"]')?.focus({ preventScroll: true });
+            main.querySelector(existing ? '[data-action="rename-direction"]' : '[data-action="table-menu"]')?.focus({ preventScroll: true });
           }
           showToast(savedMessage(t(existing ? "Направление переименовано" : "Направление создано")));
           break;
@@ -6281,7 +6753,7 @@
     const initialProjectView = projectViewPreset(projectById(ui.view));
     if (initialProjectView) {
       setTaskFilters(initialProjectView);
-      useProjectLayout(initialProjectView);
+      useProjectSort(initialProjectView);
     }
     applyPresentation();
     applyColumnWidths();

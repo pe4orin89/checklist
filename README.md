@@ -2,23 +2,21 @@
 
 A desktop checklist for Windows and macOS. See what's overdue across your projects, plan upcoming work, and follow up on delegated tasks. Checklist stores tasks and attachments on your device.
 
-[Download Checklist for Windows or macOS](../../releases/latest)
+[Download for Windows x64](../../releases/latest) · [Download for macOS Apple Silicon](../../releases/tag/v1.0.28)
 
 ![Overview with deadline counts, a project breakdown, and overdue tasks sorted by delay in the Graphite theme](docs/screenshots/overview.png)
 
 ## Download
 
-Get the archive for your platform from the [latest release](../../releases/latest).
-
 ### Windows x64
 
-Extract `Checklist-<version>-Windows-x64.zip` and run `Checklist.exe`. Checklist uses the Microsoft Edge WebView2 Runtime. [Download WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download)
+Get `Checklist-<version>-Windows-x64.zip` from the [latest release](../../releases/latest), extract it, and run `Checklist.exe`. Checklist uses the Microsoft Edge WebView2 Runtime. [Download WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download)
 
 When updating, choose **Exit** from the tray menu before starting the new build.
 
 ### macOS Apple Silicon (macOS 13 or later)
 
-1. Download `Checklist-<version>-macOS-arm64.zip` and extract it with Finder.
+1. Download `Checklist-1.0.28-macOS-arm64.zip` from the [macOS release](../../releases/tag/v1.0.28) and extract it with Finder.
 2. If you already have Checklist open, quit it with **⌘Q**.
 3. Move `Checklist.app` to **Applications**. When updating, choose **Replace** if Finder asks.
 4. Open Checklist from **Applications**.

@@ -1,9 +1,10 @@
-(function (snapshot, systemLanguage) {
+(function (snapshot, systemLanguage, appVersion) {
   const values = new Map(Object.entries(snapshot));
   const events = new EventTarget();
   const postMessage = message => window.webkit.messageHandlers.checklist.postMessage(message);
 
   window.checklistSystemLanguage = systemLanguage;
+  window.checklistAppVersion = appVersion;
   window.checklistDesktopHost = Object.freeze({
     platform: "macos",
     postMessage,
