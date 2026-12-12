@@ -2,9 +2,11 @@ package main
 
 import (
 	_ "embed"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -87,31 +89,38 @@ type preferences struct {
 type desktopLabels struct {
 	app, open, reminders, quit, reminder, triggered, openReminders string
 	snoozeHour, snoozeTomorrow                                     string
+	window, closeWindow, minimize, zoom, fullScreen                string
 }
 
 var labelsForLanguage = map[string]desktopLabels{
-	"en": {"Checklist", "Open Checklist", "Reminders", "Quit Checklist", "Reminder", "Reminders triggered: %d", "Open reminders", "In one hour", "Tomorrow at 09:00"},
-	"ru": {"Чеклист", "Открыть Чеклист", "Напоминания", "Выйти из Чеклиста", "Напоминание", "Сработало напоминаний: %d", "Открыть напоминания", "Через час", "Завтра в 09:00"},
-	"fr": {"Checklist", "Ouvrir Checklist", "Rappels", "Quitter Checklist", "Rappel", "Rappels déclenchés : %d", "Ouvrir les rappels", "Dans une heure", "Demain à 09:00"},
-	"es": {"Checklist", "Abrir Checklist", "Recordatorios", "Salir de Checklist", "Recordatorio", "Recordatorios activados: %d", "Abrir recordatorios", "En una hora", "Mañana a las 09:00"},
-	"de": {"Checkliste", "Checkliste öffnen", "Erinnerungen", "Checkliste beenden", "Erinnerung", "Ausgelöste Erinnerungen: %d", "Erinnerungen öffnen", "In einer Stunde", "Morgen um 09:00"},
+	"en": {"Checklist", "Open Checklist", "Reminders", "Quit Checklist", "Reminder", "Reminders triggered: %d", "Open reminders", "In one hour", "Tomorrow at 09:00",
+		"Window", "Close Window", "Minimize", "Zoom", "Toggle Full Screen"},
+	"ru": {"Чеклист", "Открыть Чеклист", "Напоминания", "Выйти из Чеклиста", "Напоминание", "Сработало напоминаний: %d", "Открыть напоминания", "Через час", "Завтра в 09:00",
+		"Окно", "Закрыть окно", "Свернуть", "Увеличить", "Переключить полноэкранный режим"},
+	"fr": {"Checklist", "Ouvrir Checklist", "Rappels", "Quitter Checklist", "Rappel", "Rappels déclenchés : %d", "Ouvrir les rappels", "Dans une heure", "Demain à 09:00",
+		"Fenêtre", "Fermer la fenêtre", "Placer dans le Dock", "Agrandir", "Basculer en plein écran"},
+	"es": {"Checklist", "Abrir Checklist", "Recordatorios", "Salir de Checklist", "Recordatorio", "Recordatorios activados: %d", "Abrir recordatorios", "En una hora", "Mañana a las 09:00",
+		"Ventana", "Cerrar ventana", "Minimizar", "Ampliar", "Alternar pantalla completa"},
+	"de": {"Checkliste", "Checkliste öffnen", "Erinnerungen", "Checkliste beenden", "Erinnerung", "Ausgelöste Erinnerungen: %d", "Erinnerungen öffnen", "In einer Stunde", "Morgen um 09:00",
+		"Fenster", "Fenster schließen", "Im Dock ablegen", "Zoomen", "Vollbild umschalten"},
 }
 
 type host struct {
-	app, delegate, window, web                       objc.ID
-	tray, trayOpen, trayReminders, trayQuit, appQuit objc.ID
-	loginService, popup, popupTimer                  objc.ID
-	popupTarget                                      *reminder
-	popupNoticeIDs                                   []string
-	configPath, indexPath                            string
-	backupPath                                       string
-	settings                                         preferences
-	labels                                           desktopLabels
-	language, theme                                  string
-	version                                          string
-	ready                                            bool
-	unread                                           []reminder
-	shown                                            map[string]bool
+	app, delegate, window, web                          objc.ID
+	tray, trayOpen, trayReminders, trayQuit, appQuit    objc.ID
+	windowMenu, closeWindow, minimize, zoom, fullScreen objc.ID
+	loginService, popup, popupTimer                     objc.ID
+	popupTarget                                         *reminder
+	popupNoticeIDs                                      []string
+	configPath, indexPath                               string
+	backupPath                                          string
+	settings                                            preferences
+	labels                                              desktopLabels
+	language, theme                                     string
+	version                                             string
+	ready                                               bool
+	unread                                              []reminder
+	shown                                               map[string]bool
 }
 
 func init() { runtime.LockOSThread() }
@@ -244,7 +253,7 @@ func (h *host) start() {
 	const standardStyle = uint(1 | 2 | 4 | 8) // Titled, closable, minimizable, resizable.
 	h.window = send(send(class("NSWindow"), "alloc"), "initWithContentRect:styleMask:backing:defer:", bounds(0, 0, 1240, 800), standardStyle, uint(2), false)
 	send(h.window, "setReleasedWhenClosed:", false)
-	send(h.window, "setContentMinSize:", size{Width: 800, Height: 540})
+	h.fitInitialWindow()
 	send(h.window, "setContentView:", h.web)
 	send(h.window, "setTitle:", nativeString(h.labels.app))
 	send(h.window, "setDelegate:", h.delegate)
@@ -254,6 +263,22 @@ func (h *host) start() {
 	send(h.web, "loadFileURL:allowingReadAccessToURL:", url, resources)
 	send(class("NSTimer"), "scheduledTimerWithTimeInterval:target:selector:userInfo:repeats:", 5.0, h.delegate, selector("checkReminders:"), objc.ID(0), true)
 	h.showWindow()
+}
+
+func (h *host) fitInitialWindow() {
+	const fullScreenPrimary = uint(1 << 7)
+	send(h.window, "setCollectionBehavior:", fullScreenPrimary)
+	minimum := size{Width: 800, Height: 540}
+	screen := send(class("NSScreen"), "mainScreen")
+	if screen != 0 {
+		visible := objc.Send[rect](screen, selector("visibleFrame"))
+		content := objc.Send[rect](h.window, selector("contentRectForFrameRect:"), visible)
+		width := max(1, content.Size.Width-24)
+		height := max(1, content.Size.Height-24)
+		minimum = size{Width: min(minimum.Width, width), Height: min(minimum.Height, height)}
+		send(h.window, "setContentSize:", size{Width: min(1240, width), Height: min(800, height)})
+	}
+	send(h.window, "setContentMinSize:", minimum)
 }
 
 func menuItem(menu, target objc.ID, title, action, shortcut string) objc.ID {
@@ -285,7 +310,15 @@ func (h *host) installMenus() {
 	menuItem(editMenu, 0, "Copy", "copy:", "c")
 	menuItem(editMenu, 0, "Paste", "paste:", "v")
 	menuItem(editMenu, 0, "Select All", "selectAll:", "a")
+	h.windowMenu = submenu(menu, h.labels.window)
+	h.closeWindow = menuItem(h.windowMenu, 0, h.labels.closeWindow, "performClose:", "w")
+	h.minimize = menuItem(h.windowMenu, 0, h.labels.minimize, "performMiniaturize:", "m")
+	h.zoom = menuItem(h.windowMenu, 0, h.labels.zoom, "performZoom:", "")
+	h.fullScreen = menuItem(h.windowMenu, 0, h.labels.fullScreen, "toggleFullScreen:", "f")
+	const controlAndCommand = uint((1 << 18) | (1 << 20))
+	send(h.fullScreen, "setKeyEquivalentModifierMask:", controlAndCommand)
 	send(h.app, "setMainMenu:", menu)
+	send(h.app, "setWindowsMenu:", h.windowMenu)
 	send(menu, "release")
 
 	bar := send(class("NSStatusBar"), "systemStatusBar")
@@ -318,6 +351,11 @@ func (h *host) setLanguage(language string) {
 	send(h.trayOpen, "setTitle:", nativeString(h.labels.open))
 	send(h.trayQuit, "setTitle:", nativeString(h.labels.quit))
 	send(h.appQuit, "setTitle:", nativeString(h.labels.quit))
+	send(h.windowMenu, "setTitle:", nativeString(h.labels.window))
+	send(h.closeWindow, "setTitle:", nativeString(h.labels.closeWindow))
+	send(h.minimize, "setTitle:", nativeString(h.labels.minimize))
+	send(h.zoom, "setTitle:", nativeString(h.labels.zoom))
+	send(h.fullScreen, "setTitle:", nativeString(h.labels.fullScreen))
 	h.updateTray()
 }
 
@@ -406,6 +444,8 @@ func (h *host) receive(input objc.ID) {
 		h.restoreBackup(incoming)
 	case "addAttachments":
 		h.addAttachments(incoming.TaskID)
+	case "chooseProjectIcon":
+		h.chooseProjectIcon(incoming.ID)
 	case "openAttachment":
 		if len(incoming.Files) == 1 {
 			h.openAttachment(incoming.Files[0])
@@ -579,6 +619,31 @@ func openFiles(multiple bool, types ...string) []string {
 		paths = append(paths, text(send(url, "path")))
 	}
 	return paths
+}
+
+func (h *host) chooseProjectIcon(id string) {
+	const limit = 10 * 1024 * 1024
+	result := map[string]any{"type": "projectIcon", "id": id}
+	defer h.sendMessage(result)
+
+	paths := openFiles(false, "png", "jpg", "jpeg", "webp", "gif", "ico")
+	if len(paths) == 0 {
+		return
+	}
+	file, err := os.Open(paths[0])
+	if err != nil {
+		result["error"] = "Не удалось открыть картинку. Попробуй другой файл."
+		return
+	}
+	defer file.Close()
+	data, err := io.ReadAll(io.LimitReader(file, limit+1))
+	if err != nil || len(data) == 0 {
+		result["error"] = "Не удалось открыть картинку. Попробуй другой файл."
+	} else if len(data) > limit {
+		result["error"] = "Выбери картинку до 10 МБ."
+	} else {
+		result["data"] = base64.StdEncoding.EncodeToString(data)
+	}
 }
 
 func (h *host) addAttachments(task string) {

@@ -281,13 +281,13 @@
     .select-search-option .option-affiliation, .select-search-empty { color: var(--muted); }
     .select-search-empty { padding: 6px 9px; font-size: 14px; }
     @supports (appearance: base-select) and selector(select::picker(select)) {
-      .select-wrap select, .select-wrap select::picker(select) { appearance: base-select; }
-      .select-wrap select { display: flex; align-items: center; }
+      .select-wrap.custom select, .select-wrap.custom select::picker(select) { appearance: base-select; }
+      .select-wrap.custom select { display: flex; align-items: center; }
       .select-wrap .select-value { display: flex; align-items: center; flex: 1; min-width: 0; padding: 0; text-align: left; }
       .select-wrap selectedcontent { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .select-wrap selectedcontent .option-affiliation { display: none; }
-      .select-wrap select::picker-icon { display: none; }
-      .select-wrap select::picker(select) {
+      .select-wrap.custom select::picker-icon { display: none; }
+      .select-wrap.custom select::picker(select) {
         --picker-max-width: min(390px, calc(100vw - 24px));
         inline-size: max-content; min-inline-size: min(anchor-size(width), var(--picker-max-width)); max-inline-size: var(--picker-max-width);
         max-height: min(330px, 50vh); margin-block: 4px;
@@ -306,15 +306,15 @@
         justify-self: center;
         align-self: end;
       }
-      .select-wrap option {
+      .select-wrap.custom option {
         display: block; align-content: center;
         min-height: 33px; padding: 5px 9px; border-radius: 7px; background: transparent; color: var(--text);
         font-size: 14px; white-space: normal; overflow-wrap: anywhere;
       }
-      .select-wrap option .option-affiliation { color: var(--muted); }
-      .select-wrap option::checkmark { display: none; }
-      .select-wrap option:checked { background: var(--selected); color: var(--accent); }
-      .select-wrap option:is(:hover, :focus-visible) { background: var(--hover); outline-offset: -2px; }
+      .select-wrap.custom option .option-affiliation { color: var(--muted); }
+      .select-wrap.custom option::checkmark { display: none; }
+      .select-wrap.custom option:checked { background: var(--selected); color: var(--accent); }
+      .select-wrap.custom option:is(:hover, :focus-visible) { background: var(--hover); outline-offset: -2px; }
     }
     .table-card { min-width: 0; background: var(--canvas); border: 1px solid var(--stroke); border-radius: 10px; }
     .table-scroll { position: relative; overflow-x: auto; border-radius: 10px 10px 0 0; }
@@ -1331,6 +1331,7 @@
     const preferencesKey = "checklist-ui-preferences";
     const desktopHost = window.checklistDesktopHost ?? window.chrome?.webview;
     const isMac = desktopHost?.platform === "macos";
+    const customSelect = !isMac && CSS.supports("(appearance: base-select) and selector(select::picker(select))");
     const appVersion = window.checklistAppVersion || "";
     const taskTitleLimit = 160;
     const themes = { graphite: "Графит", light: "Светлая", blue: "Синяя" };
@@ -2018,7 +2019,9 @@
         active.delete(notice.id);
         const task = taskById(notice.taskId);
         const rule = task?.reminderRules.find(rule => rule.id === (notice.ruleId ?? "legacy"));
-        if (!rule || !reminderSchedule(task, rule)) continue;
+        // A changed rule or deadline can invalidate an earlier snoozed occurrence.
+        const schedule = rule && reminderSchedule(task, rule);
+        if (!schedule || reminderOccurrences(schedule, new Date(notice.at)).previous !== notice.at) continue;
         if (now.getTime() < notice.snoozedUntil) {
           upcoming.push({ ...notice, at: localMoment(new Date(notice.snoozedUntil)), snoozed: true });
         } else active.add(notice.id);
@@ -2327,8 +2330,8 @@
           ${project ? `<button type="button" data-view="${project.archivedAt ? "project-archive" : "all"}">${t(project.archivedAt ? "Архив" : "Проекты")}</button>${icon("right")}` : ""}
           <strong>${escapeHtml(viewName())}</strong>
         </div>
-        <button type="button" class="search-trigger" data-action="open-search" aria-label="${t("Найти задачу или проект")}" title="${t("Найти задачу или проект")}" aria-keyshortcuts="Control+k">
-          ${icon("search")}<span class="search-label">${t("Найти задачу или проект")}</span><kbd>Ctrl K</kbd>
+        <button type="button" class="search-trigger" data-action="open-search" aria-label="${t("Найти задачу или проект")}" title="${t("Найти задачу или проект")}" aria-keyshortcuts="${isMac ? "Meta+k" : "Control+k"}">
+          ${icon("search")}<span class="search-label">${t("Найти задачу или проект")}</span><kbd>${isMac ? "⌘ K" : "Ctrl K"}</kbd>
         </button>`;
     }
 
@@ -2493,11 +2496,11 @@
     }
 
     function selectContents(options) {
-      return `<button type="button" class="select-value"><selectedcontent></selectedcontent></button>${options}`;
+      return customSelect ? `<button type="button" class="select-value"><selectedcontent></selectedcontent></button>${options}` : options;
     }
 
     function selectBox(attributes, options, compact = false) {
-      return `<span class="select-wrap${compact ? " compact" : ""}"><select ${attributes}>${selectContents(options)}</select>${icon("down")}</span>`;
+      return `<span class="select-wrap${compact ? " compact" : ""}${customSelect ? " custom" : ""}"><select ${attributes}>${selectContents(options)}</select>${icon("down")}</span>`;
     }
 
     function option(value, label, activeValue, affiliation = "", record = false) {
@@ -3383,7 +3386,8 @@
         .map(notice => notice.snoozedUntil ? { ...notice, at: localMoment(new Date(notice.snoozedUntil)) } : notice)
         .sort((a, b) => b.at.localeCompare(a.at));
       upcoming.sort((a, b) => a.at.localeCompare(b.at));
-      const history = data.notices.filter(notice => !active.has(notice.id) && !(notice.snoozedUntil > now.getTime() && !notice.read))
+      const snoozed = new Set(upcoming.filter(item => item.snoozed).map(item => item.id));
+      const history = data.notices.filter(notice => !active.has(notice.id) && !snoozed.has(notice.id))
         .sort((a, b) => b.at.localeCompare(a.at));
       const count = unreadReminders(active).length;
       const summary = count ? plural(count, ["новое напоминание", "новых напоминания", "новых напоминаний"]) : t("Новых напоминаний нет");
@@ -4783,6 +4787,7 @@
     function resetProjectIcon(form) {
       if (!projectSettingsSession || !form) return;
       projectSettingsSession.iconUpload++;
+      delete projectSettingsSession.iconPicker;
       projectSettingsSession.iconImage = "";
       form.querySelector('button[type="submit"]').disabled = false;
       projectIconError(form);
@@ -4798,14 +4803,11 @@
         || (bytes[0] === 0 && bytes[1] === 0 && bytes[2] === 1 && bytes[3] === 0);
     }
 
-    async function readProjectIcon(input) {
-      const file = input.files?.[0];
+    async function readProjectIcon(file, form) {
       const session = projectSettingsSession;
-      const form = input.form;
       if (!file || !session || !form) return;
-      input.value = "";
       const request = ++session.iconUpload;
-      const active = () => projectSettingsSession === session && session.iconUpload === request && input.isConnected && dialog.open;
+      const active = () => projectSettingsSession === session && session.iconUpload === request && form.isConnected && dialog.open;
       const submit = form.querySelector('button[type="submit"]');
       submit.disabled = false;
       projectIconError(form);
@@ -5709,6 +5711,15 @@
         snoozeReminders(message.ids, message.delay);
       } else if (message.type === "feedback") {
         settingsFeedback(t(message.message), message.error === true);
+      } else if (message.type === "projectIcon" && projectSettingsSession && projectSettingsSession.iconPicker === message.id) {
+        delete projectSettingsSession.iconPicker;
+        const form = dialog.querySelector('[data-form="project-settings"]');
+        if (!form || !dialog.open) return;
+        if (message.error) projectIconError(form, message.error);
+        else if (message.data) {
+          const bytes = Uint8Array.from(atob(message.data), character => character.charCodeAt(0));
+          void readProjectIcon(new Blob([bytes]), form);
+        }
       } else if (message.type === "attachmentsAdded") {
         const task = taskById(message.taskId);
         if (task && Array.isArray(message.files) && message.files.every(validAttachment)
@@ -5992,7 +6003,15 @@
           setView(button.dataset.projectId, { status: "open" });
           main.querySelector("[data-task]")?.focus({ preventScroll: true });
           break;
-        case "project-upload-icon": dialog.querySelector("#project-icon-file")?.click(); break;
+        case "project-upload-icon":
+          if (isMac && projectSettingsSession) {
+            const id = newId();
+            projectSettingsSession.iconPicker = id;
+            postDesktop("chooseProjectIcon", { id });
+          } else {
+            dialog.querySelector("#project-icon-file")?.click();
+          }
+          break;
         case "project-remove-icon":
           resetProjectIcon(button?.form);
           dialog.querySelector('[data-action="project-upload-icon"]')?.focus();
@@ -6254,7 +6273,9 @@
         const task = taskById(control.dataset.complete);
         if (!setComplete(task, control.checked)) control.checked = Boolean(task?.completedAt);
       } else if (control.id === "project-icon-file") {
-        void readProjectIcon(control);
+        const file = control.files?.[0];
+        control.value = "";
+        void readProjectIcon(file, control.form);
       } else if (control.id === "project-settings-icon") {
         resetProjectIcon(control.form);
       } else if (control.id === "settings-theme") {

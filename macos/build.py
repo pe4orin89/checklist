@@ -23,8 +23,8 @@ def write_licenses(go, source, environment, destination):
     sections = [('Go runtime', go_license), ('purego', purego / 'LICENSE')]
     if (purego / 'NOTICE').is_file():
         sections.append(('purego notice', purego / 'NOTICE'))
-    destination.write_text('\n\n'.join(f'{title}\n\n{path.read_text(encoding="utf-8")}' for title, path in sections),
-                           encoding='utf-8', newline='\n')
+    with destination.open('w', encoding='utf-8', newline='\n') as licenses:
+        licenses.write('\n\n'.join(f'{title}\n\n{path.read_text(encoding="utf-8")}' for title, path in sections))
 
 
 def package(go, signer):
