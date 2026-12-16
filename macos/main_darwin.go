@@ -68,17 +68,18 @@ type reminder struct {
 }
 
 type message struct {
-	Type     string       `json:"type"`
-	Language string       `json:"language"`
-	Name     string       `json:"name"`
-	Key      string       `json:"key"`
-	Value    string       `json:"value"`
-	Enabled  bool         `json:"enabled"`
-	Items    []reminder   `json:"items"`
-	Data     string       `json:"data"`
-	ID       string       `json:"id"`
-	TaskID   string       `json:"taskId"`
-	Files    []attachment `json:"files"`
+	Type     string            `json:"type"`
+	Language string            `json:"language"`
+	Name     string            `json:"name"`
+	Key      string            `json:"key"`
+	Value    string            `json:"value"`
+	Enabled  bool              `json:"enabled"`
+	Items    []reminder        `json:"items"`
+	Data     string            `json:"data"`
+	ID       string            `json:"id"`
+	TaskID   string            `json:"taskId"`
+	Files    []attachment      `json:"files"`
+	Parts    map[string]string `json:"parts"`
 }
 
 type preferences struct {
@@ -440,6 +441,10 @@ func (h *host) receive(input objc.ID) {
 		h.exportBackup(incoming.Data, incoming.Files)
 	case "readBackup":
 		h.readBackup()
+	case "exportProjectWorkbook":
+		h.exportProjectWorkbook(incoming.Parts)
+	case "readProjectWorkbook":
+		h.readProjectWorkbook(incoming.ID)
 	case "restoreBackup":
 		h.restoreBackup(incoming)
 	case "addAttachments":
@@ -678,6 +683,46 @@ func (h *host) openAttachment(file attachment) {
 		}
 	}
 	h.sendMessage(map[string]any{"type": "attachmentError", "message": "Не удалось открыть файл."})
+}
+
+func (h *host) exportProjectWorkbook(parts map[string]string) {
+	result := map[string]any{"type": "projectWorkbookExport", "result": "error"}
+	defer h.sendMessage(result)
+	payload, err := zipProjectWorkbook(parts)
+	if err != nil {
+		return
+	}
+	panel := send(class("NSSavePanel"), "savePanel")
+	send(panel, "setAllowedFileTypes:", send(class("NSArray"), "arrayWithObject:", nativeString("xlsx")))
+	send(panel, "setAllowsOtherFileTypes:", false)
+	send(panel, "setNameFieldStringValue:", nativeString("Checklist-Tasks-"+time.Now().Format("2006-01-02")+".xlsx"))
+	if objc.Send[int](panel, selector("runModal")) != 1 {
+		result["result"] = "canceled"
+		return
+	}
+	path := text(send(send(panel, "URL"), "path"))
+	if writeAtomic(path, payload) == nil {
+		result["result"] = "saved"
+	}
+}
+
+func (h *host) readProjectWorkbook(id string) {
+	if id == "" {
+		return
+	}
+	result := map[string]any{"type": "projectWorkbookRead", "id": id}
+	defer h.sendMessage(result)
+	paths := openFiles(false, "xlsx")
+	if len(paths) == 0 {
+		result["result"] = "canceled"
+		return
+	}
+	parts, err := readProjectWorkbook(paths[0])
+	if err != nil {
+		result["result"] = "error"
+		return
+	}
+	result["parts"] = parts
 }
 
 func (h *host) readBackup() {

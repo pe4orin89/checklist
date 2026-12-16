@@ -54,6 +54,7 @@ def package(go, signer):
         plist.update(CFBundleShortVersionString=version, CFBundleVersion=version)
         (contents / 'Info.plist').write_bytes(plistlib.dumps(plist))
         shutil.copyfile(root / 'index.html', resources / 'index.html')
+        shutil.copyfile(root / 'project-workbook.js', resources / 'project-workbook.js')
         write_licenses(go, source, environment, resources / 'ThirdPartyLicenses.txt')
         with Image.open(root / 'desktop' / 'Checklist.ico') as icon:
             icon.save(resources / 'AppIcon.icns')

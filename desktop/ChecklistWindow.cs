@@ -131,6 +131,13 @@ internal sealed class ChecklistWindow : Form
     private void ServeApp(object? sender, CoreWebView2WebResourceRequestedEventArgs args)
     {
         var environment = browser.CoreWebView2.Environment;
+        if (args.Request.Uri == AppUrl + "project-workbook.js")
+        {
+            var script = Assembly.GetExecutingAssembly().GetManifestResourceStream("Checklist.project-workbook.js")!;
+            args.Response = environment.CreateWebResourceResponse(script, 200, "OK",
+                "Content-Type: text/javascript; charset=utf-8\r\nCache-Control: no-store");
+            return;
+        }
         if (args.Request.Uri != AppUrl)
         {
             args.Response = environment.CreateWebResourceResponse(Stream.Null, 404, "Not Found", "");
@@ -184,6 +191,12 @@ internal sealed class ChecklistWindow : Form
                 break;
             case "readBackup":
                 ReadBackup();
+                break;
+            case "exportProjectWorkbook":
+                ExportProjectWorkbook(root.GetProperty("parts"));
+                break;
+            case "readProjectWorkbook":
+                ReadProjectWorkbook(root.GetProperty("id").GetString());
                 break;
             case "restoreBackup":
                 RestoreBackup(root.GetProperty("id").GetString(), root.GetProperty("files").Deserialize<AttachmentTransfer[]>(WireJson) ?? []);
@@ -360,6 +373,53 @@ internal sealed class ChecklistWindow : Form
         catch (Exception error) when (IsFileError(error))
         {
             Send(new { type = "attachmentError", message = "Не удалось открыть файл." });
+        }
+    }
+
+    private void ExportProjectWorkbook(JsonElement payload)
+    {
+        var result = "error";
+        try
+        {
+            var parts = payload.Deserialize<Dictionary<string, string>>(WireJson);
+            if (parts is not null)
+            {
+                using var save = new SaveFileDialog
+                {
+                    Filter = "Excel (*.xlsx)|*.xlsx",
+                    FileName = $"Checklist-Tasks-{DateTime.Today:yyyy-MM-dd}.xlsx",
+                    AddExtension = true,
+                    DefaultExt = "xlsx"
+                };
+                if (save.ShowDialog(this) == DialogResult.OK)
+                {
+                    ProjectWorkbookArchive.Save(save.FileName, parts);
+                    result = "saved";
+                }
+                else result = "canceled";
+            }
+        }
+        catch (Exception error) when (IsFileError(error) || error is JsonException or ArgumentException) { }
+        Send(new { type = "projectWorkbookExport", result });
+    }
+
+    private void ReadProjectWorkbook(string? id)
+    {
+        if (string.IsNullOrEmpty(id)) return;
+        using var picker = new OpenFileDialog { Filter = "Excel (*.xlsx)|*.xlsx", CheckFileExists = true };
+        if (picker.ShowDialog(this) != DialogResult.OK)
+        {
+            Send(new { type = "projectWorkbookRead", id, result = "canceled" });
+            return;
+        }
+        try
+        {
+            var parts = ProjectWorkbookArchive.Read(picker.FileName);
+            Send(new { type = "projectWorkbookRead", id, parts });
+        }
+        catch (Exception error) when (IsFileError(error) || error is ArgumentException)
+        {
+            Send(new { type = "projectWorkbookRead", id, result = "error" });
         }
     }
 

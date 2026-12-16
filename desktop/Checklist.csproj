@@ -8,7 +8,7 @@
     <ApplicationIcon>Checklist.ico</ApplicationIcon>
     <AssemblyName>Checklist</AssemblyName>
     <Product>Чеклист</Product>
-    <Version>1.0.33</Version>
+    <Version>1.0.35</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
@@ -21,6 +21,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3650.58" />
     <EmbeddedResource Include="../index.html" LogicalName="Checklist.index.html" />
+    <EmbeddedResource Include="../project-workbook.js" LogicalName="Checklist.project-workbook.js" />
   </ItemGroup>
   <Target Name="KeepWinFormsWebViewReferences" BeforeTargets="ResolveAssemblyReferences">
     <ItemGroup>

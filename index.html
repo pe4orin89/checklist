@@ -1233,14 +1233,28 @@
     "Управление направлениями": ["Manage workstreams", "Gérer les volets", "Gestionar áreas de trabajo", "Arbeitsbereiche verwalten"],
     "Направлений пока нет.": ["No workstreams yet.", "Aucun volet pour le moment.", "Aún no hay áreas de trabajo.", "Noch keine Arbeitsbereiche."],
     "Назад к настройкам проекта": ["Back to project settings", "Retour aux paramètres du projet", "Volver a la configuración del proyecto", "Zurück zu den Projekteinstellungen"],
+    "Перенос задач": ["Transfer tasks", "Transférer des tâches", "Transferir tareas", "Aufgaben übertragen"],
+    "Экспорт в Excel": ["Export to Excel", "Exporter vers Excel", "Exportar a Excel", "Nach Excel exportieren"],
+    "Импорт из Excel": ["Import from Excel", "Importer depuis Excel", "Importar desde Excel", "Aus Excel importieren"],
+    "№ задачи": ["Task number", "Numéro de tâche", "Número de tarea", "Aufgabennummer"],
+    "№ основной задачи": ["Parent task number", "Numéro de la tâche parente", "Número de la tarea principal", "Nummer der Hauptaufgabe"],
+    "Файл Excel сохранён": ["Excel file saved", "Fichier Excel enregistré", "Archivo de Excel guardado", "Excel-Datei gespeichert"],
+    "Не удалось сохранить файл Excel.": ["Could not save the Excel file.", "Impossible d’enregistrer le fichier Excel.", "No se pudo guardar el archivo de Excel.", "Die Excel-Datei konnte nicht gespeichert werden."],
+    "Не удалось прочитать файл Excel.": ["Could not read the Excel file.", "Impossible de lire le fichier Excel.", "No se pudo leer el archivo de Excel.", "Die Excel-Datei konnte nicht gelesen werden."],
+    "В файле не найден столбец «Название».": ["The file has no Name column.", "Le fichier ne contient pas de colonne Nom.", "El archivo no contiene una columna Nombre.", "Die Datei enthält keine Spalte „Name“."],
+    "В файле нет задач для импорта.": ["The file has no tasks to import.", "Le fichier ne contient aucune tâche à importer.", "El archivo no contiene tareas para importar.", "Die Datei enthält keine Aufgaben zum Importieren."],
+    "Проверь столбец «{column}» в строке {row}.": ["Check the {column} column in row {row}.", "Vérifiez la colonne « {column} » à la ligne {row}.", "Revisa la columna «{column}» en la fila {row}.", "Prüfe die Spalte „{column}“ in Zeile {row}."],
+    "В проект «{project}» будут добавлены задачи ({count}).": ["Tasks to add to “{project}” ({count}).", "Tâches à ajouter au projet « {project} » ({count}).", "Tareas que se añadirán a «{project}» ({count}).", "Aufgaben zum Projekt „{project}“ hinzufügen ({count})."],
+    "Если статус не найден, используется стартовый статус проекта. Несовпавшие направления и исполнители остаются пустыми.": ["Missing statuses use the project’s starting status. Unmatched workstreams and assignees are left blank.", "Le statut initial du projet est utilisé quand un statut manque. Les volets et responsables sans correspondance restent vides.", "Se usa el estado inicial del proyecto si falta una coincidencia. Las áreas y los responsables sin coincidencia quedan en blanco.", "Fehlende Status werden durch den Startstatus des Projekts ersetzt. Bereiche und Zuständige ohne Zuordnung bleiben leer."],
+    "Задачи импортированы ({count})": ["Tasks imported ({count})", "Tâches importées ({count})", "Tareas importadas ({count})", "Aufgaben importiert ({count})"],
+    "Импортировать": ["Import", "Importer", "Importar", "Importieren"],
     "Настроить напоминания": ["Configure reminders", "Configurer les rappels", "Configurar recordatorios", "Erinnerungen einstellen"],
     "Вид проекта": ["Project view", "Vue du projet", "Vista del proyecto", "Projektansicht"],
     "Запомнить текущий вид": ["Remember current view", "Mémoriser la vue actuelle", "Recordar vista actual", "Aktuelle Ansicht merken"],
     "Вид проекта сохранён": ["Project view saved", "Vue du projet enregistrée", "Vista del proyecto guardada", "Projektansicht gespeichert"],
     "Сбросить сохранённый вид": ["Reset saved view", "Réinitialiser la vue enregistrée", "Restablecer vista guardada", "Gespeicherte Ansicht zurücksetzen"],
     "Вид проекта сброшен": ["Project view reset", "Vue du projet réinitialisée", "Vista del proyecto restablecida", "Projektansicht zurückgesetzt"],
-    "Сохранённый вид применяется при открытии проекта.": ["The saved view is applied when you open this project.", "La vue enregistrée s’applique à l’ouverture du projet.", "La vista guardada se aplica al abrir el proyecto.", "Beim Öffnen des Projekts wird die gespeicherte Ansicht angewendet."],
-    "Сохраняются фильтры, сортировка, вид строк и колонки.": ["Saves filters, sorting, row density and columns.", "Enregistre les filtres, le tri, la densité des lignes et les colonnes.", "Guarda los filtros, el orden, la densidad de las filas y las columnas.", "Speichert Filter, Sortierung, Zeilendichte und Spalten."],
+    "Фильтры, сортировка, вид строк и колонки сохраняются автоматически.": ["Filters, sorting, row density and columns are saved automatically.", "Les filtres, le tri, la densité des lignes et les colonnes sont enregistrés automatiquement.", "Los filtros, el orden, la densidad de las filas y las columnas se guardan automáticamente.", "Filter, Sortierung, Zeilendichte und Spalten werden automatisch gespeichert."],
     "Настройки проекта сохранены": ["Project settings saved", "Paramètres du projet enregistrés", "Configuración del proyecto guardada", "Projekteinstellungen gespeichert"],
     "Не удалось сохранить настройки проекта.": ["Could not save project settings.", "Impossible d’enregistrer les paramètres du projet.", "No se pudo guardar la configuración del proyecto.", "Projekteinstellungen konnten nicht gespeichert werden."],
     "Настройки таблицы": ["Table settings", "Paramètres du tableau", "Ajustes de la tabla", "Tabelleneinstellungen"],
@@ -1284,6 +1298,7 @@
     "Не удалось сохранить данные на диск": ["Could not save data to disk", "Impossible d’enregistrer les données sur le disque", "No se pudieron guardar los datos en el disco", "Die Daten konnten nicht auf dem Datenträger gespeichert werden"]
   }
   </script>
+  <script src="project-workbook.js"></script>
   <script>
     "use strict";
 
@@ -1330,6 +1345,7 @@
     const storageKey = "checklist-graphite-prototype-v1";
     const preferencesKey = "checklist-ui-preferences";
     const desktopHost = window.checklistDesktopHost ?? window.chrome?.webview;
+    const projectWorkbook = window.checklistProjectWorkbook;
     const isMac = desktopHost?.platform === "macos";
     const customSelect = !isMac && CSS.supports("(appearance: base-select) and selector(select::picker(select))");
     const appVersion = window.checklistAppVersion || "";
@@ -1518,9 +1534,7 @@
         historyByView: Object.fromEntries(Object.entries(saved.historyByView ?? {}).filter(([key, value]) =>
           /^(project|view):.+$/.test(key) && typeof value === "boolean")),
         tableByView: Object.fromEntries(Object.entries(saved.tableByView ?? {}).filter(([key, layout]) =>
-          /^(project|view):.+$/.test(key) && layout && typeof layout === "object" && !Array.isArray(layout)
-          && (layout.density === undefined || Object.hasOwn(rowDensities, layout.density))
-          && Object.keys(optionalTaskColumns).every(column => layout[column] === undefined || typeof layout[column] === "boolean"))),
+          /^(project|view):.+$/.test(key) && validTableLayout(layout))),
         reminderDefaults: Array.isArray(saved.reminderDefaults) ? saved.reminderDefaults.filter(validDefaultRule) : []
       };
     }
@@ -2436,19 +2450,18 @@
         </button>${resize}</th>`;
     }
 
-    function cycleSort(section, column) {
-      const current = ui.sort[section];
-      const firstDirection = taskColumns[column].date ? -1 : 1;
-      if (current?.column !== column) ui.sort[section] = { column, direction: firstDirection };
-      else if (current.direction === firstDirection) ui.sort[section] = { column, direction: -firstDirection };
-      else ui.sort[section] = null;
-    }
-
     function sortTable(button) {
       const { sortColumn: column, sortSection: section } = button.dataset;
+      const current = ui.sort[section];
+      const firstDirection = taskColumns[column].date ? -1 : 1;
+      let order = null;
+      if (current?.column !== column) order = { column, direction: firstDirection };
+      else if (current.direction === firstDirection) order = { column, direction: -firstDirection };
+      const sort = { ...ui.sort, [section]: order };
+      if (!persistProjectView(projectById(ui.view), { sort })) return;
+      ui.sort = sort;
       const selector = `[data-sort-section="${section}"][data-sort-column="${column}"]`;
       const scrollLeft = button.closest(".table-scroll").scrollLeft;
-      cycleSort(section, column);
       renderMain();
       const next = main.querySelector(selector);
       next.closest(".table-scroll").scrollLeft = scrollLeft;
@@ -2772,9 +2785,16 @@
       return { view, filter, status, person, direction };
     }
 
+    function validTableLayout(layout) {
+      return layout && typeof layout === "object" && !Array.isArray(layout)
+        && (layout.density === undefined || Object.hasOwn(rowDensities, layout.density))
+        && Object.keys(optionalTaskColumns).every(column => layout[column] === undefined || typeof layout[column] === "boolean");
+    }
+
     function validProjectSettings(settings) {
       if (!settings || typeof settings !== "object" || Array.isArray(settings)) return false;
-      const { tasks, view } = settings;
+      const { tasks, view, tableLayout } = settings;
+      if (tableLayout !== undefined && !validTableLayout(tableLayout)) return false;
       if (tasks !== undefined && (!tasks || !["status", "personId", "directionId"].every(key => typeof tasks[key] === "string"))) return false;
       if (view === undefined) return true;
       const direction = view?.direction;
@@ -2794,12 +2814,25 @@
       const view = project?.settings?.view;
       if (!view) return;
       const sort = entry => entry && Object.hasOwn(taskColumns, entry.column) ? entry : null;
+      const status = ["all", "open"].includes(view.status) || statusCatalog().items.some(item => item.id === view.status) ? view.status : "";
       return { ...view,
-        status: ["all", "open"].includes(view.status) || statusCatalog().items.some(item => item.id === view.status) ? view.status : "",
+        status: project.archivedAt && !["all", "done", "canceled"].includes(status) ? "" : status,
         person: view.person && !personById(view.person) ? null : view.person,
         direction: view.direction?.id && (view.direction.projectId !== project.id || !directionById(project.id, view.direction.id)) ? null : view.direction,
         sort: { active: sort(view.sort.active), closed: sort(view.sort.closed) }
       };
+    }
+
+    function persistProjectView(project, changes) {
+      if (!project) return true;
+      const view = project.settings?.view ?? {
+        filter: "all", status: "", person: null, direction: null, sort: { active: null, closed: null },
+        peopleColumn: true, createdColumn: preferences.createdColumn
+      };
+      const settings = { ...project.settings, view: { ...view, ...changes } };
+      if (persistProjectSettings(project, settings)) return true;
+      showToast(t("Не удалось сохранить настройки проекта."));
+      return false;
     }
 
     function useProjectSort(preset) {
@@ -2811,27 +2844,49 @@
     }
 
     function tableLayout() {
-      const preset = projectById(ui.view)?.settings?.view;
+      const projectSettings = projectById(ui.view)?.settings;
+      const preset = projectSettings?.view;
+      const saved = projectSettings?.tableLayout ?? preferences.tableByView[viewStorageKey(ui.view)];
       return {
         density: preset?.density ?? "compact",
         direction: preset?.directionColumn ?? true,
         createdAt: preset?.createdColumn ?? preferences.createdColumn,
         completedAt: preset?.completedColumn ?? true,
         person: preset?.peopleColumn ?? ui.view !== "mine",
-        ...preferences.tableByView[viewStorageKey(ui.view)]
+        ...saved
+      };
+    }
+
+    function withoutColumnSort(sort, column) {
+      return {
+        active: sort.active?.column === column ? null : sort.active,
+        closed: sort.closed?.column === column ? null : sort.closed
       };
     }
 
     function setTableLayout(key, value) {
-      const scope = viewStorageKey(ui.view);
-      preferences.tableByView[scope] = { ...preferences.tableByView[scope], [key]: value };
-      if (value === false) {
-        for (const section of ["active", "closed"]) {
-          if (ui.sort[section]?.column === key) ui.sort[section] = null;
+      const project = projectById(ui.view);
+      if (project) {
+        const settings = { ...project.settings, tableLayout: { ...tableLayout(), [key]: value } };
+        if (value === false && settings.view) {
+          settings.view = { ...settings.view, sort: withoutColumnSort(settings.view.sort, key) };
         }
+        if (!persistProjectSettings(project, settings)) {
+          showToast(t("Не удалось сохранить настройки проекта."));
+          return false;
+        }
+      } else {
+        const scope = viewStorageKey(ui.view);
+        const tableByView = { ...preferences.tableByView, [scope]: { ...preferences.tableByView[scope], [key]: value } };
+        if (!persistPreferences({ ...preferences, tableByView })) {
+          showToast(t("Не удалось сохранить настройки оформления"));
+          return false;
+        }
+        preferences.tableByView = tableByView;
       }
-      savePreferences();
+      if (value === false) ui.sort = withoutColumnSort(ui.sort, key);
       renderMain();
+      return true;
     }
 
     function openTableMenu(focus = "", scrollTop = 0) {
@@ -2909,6 +2964,8 @@
       const item = data.savedFilters?.find(filter => filter.id === id);
       if (!item || !savedFilterAvailable(item)) return;
       closeContextMenu();
+      const { filter, status, person, direction } = item;
+      if (!persistProjectView(projectById(item.view), { filter, status, person, direction })) return;
       if (ui.view !== item.view) setView(item.view, item);
       else {
         setTaskFilters(item, true);
@@ -4239,6 +4296,16 @@
       if (revealClosed && ["done", "canceled"].includes(ui.status)) ui.historyOpen = true;
     }
 
+    function changeTaskFilters(changes) {
+      if (persistProjectView(projectById(ui.view), changes)) {
+        if (Object.entries(changes).some(([key, value]) => ui[key] !== value)) {
+          setTaskFilters({ ...currentFilterCriteria(), ...changes }, Object.hasOwn(changes, "status"));
+        }
+        resetContextCollapses();
+      }
+      renderMain();
+    }
+
     function setView(view, criteria) {
       const project = projectById(view);
       if (!Object.hasOwn(views, view) && !project) return;
@@ -4247,7 +4314,7 @@
       ui.detailTab = "details";
       ui.historyOpen = preferredHistoryOpen(view);
       const preset = projectViewPreset(project);
-      setTaskFilters(criteria ?? (project?.archivedAt ? undefined : preset), Boolean(criteria));
+      setTaskFilters(criteria ?? preset, Boolean(criteria));
       resetContextCollapses();
       useProjectSort(preset);
       ui.menuOpen = false;
@@ -4725,7 +4792,7 @@
       const iconField = field(t("Иконка"), selectBox('id="project-settings-icon" name="icon"', iconsForProject), "project-settings-icon");
       const reminderMode = project.defaultReminders?.enabled === true ? "Свои правила для проекта" : "В этом проекте действуют общие правила.";
       const hasView = Boolean(project.settings?.view);
-      const viewHint = hasView ? "Сохранённый вид применяется при открытии проекта." : "Сохраняются фильтры, сортировка, вид строк и колонки.";
+      const hasLayout = Object.keys(project.settings?.tableLayout ?? preferences.tableByView[viewStorageKey(project.id)] ?? {}).length > 0;
       const status = field(t("Стартовый статус"), selectBox('id="project-default-status" name="status"', startingStatusOptions(startingStatus, true)), "project-default-status");
       const person = field(t("Кому поручено"), selectBox('id="project-default-person" name="personId"', personOptions(draft.personId ?? defaults.personId ?? "")), "project-default-person");
       const direction = field(t("Направление"), selectBox('id="project-default-direction" name="directionId"', directionOptions(project, draft.directionId ?? defaults.directionId ?? "")), "project-default-direction");
@@ -4760,12 +4827,20 @@
             <button type="button" class="button" data-action="project-reminders">${t("Настроить напоминания")}</button>
           </section>
           <section class="settings-group"><h3 class="settings-heading">${t("Вид проекта")}</h3>
-            <p class="settings-hint">${t(viewHint)}</p>
+            <p class="settings-hint">${t("Фильтры, сортировка, вид строк и колонки сохраняются автоматически.")}</p>
             <div class="project-settings-links">
               <button type="button" class="button" data-action="project-save-view">${t("Запомнить текущий вид")}</button>
-              ${hasView ? `<button type="button" class="button" data-action="project-clear-view">${t("Сбросить сохранённый вид")}</button>` : ""}
+              ${hasView || hasLayout ? `<button type="button" class="button" data-action="project-clear-view">${t("Сбросить сохранённый вид")}</button>` : ""}
             </div>
           </section>
+          ${desktopHost && projectWorkbook ? `<section class="settings-group">
+            <h3 class="settings-heading">${t("Перенос задач")}</h3>
+            <div class="project-settings-links">
+              <button type="button" class="button" data-action="export-project-workbook">${t("Экспорт в Excel")}</button>
+              ${project.archivedAt ? "" : `<button type="button" class="button" data-action="read-project-workbook">${t("Импорт из Excel")}</button>`}
+            </div>
+            <p class="field-error" data-project-workbook-error role="alert" hidden></p>
+          </section>` : ""}
           <p class="field-error" id="project-settings-error" role="alert" hidden>${t("Не удалось сохранить настройки проекта.")}</p>
         </div>
         <div class="dialog-footer"><button type="button" class="button" data-action="close-dialog">${t("Отмена")}</button>
@@ -4890,11 +4965,16 @@
         const layout = tableLayout();
         settings.view = { filter, status, person, direction, sort: { ...ui.sort }, density: layout.density,
           peopleColumn: layout.person, createdColumn: layout.createdAt, directionColumn: layout.direction, completedColumn: layout.completedAt };
-      } else delete settings.view;
+        settings.tableLayout = layout;
+      } else {
+        delete settings.view;
+        settings.tableLayout = {};
+      }
       if (!persistProjectSettings(project, settings)) return;
       if (!remember) {
-        delete preferences.tableByView[viewStorageKey(project.id)];
-        savePreferences();
+        setTaskFilters();
+        useProjectSort();
+        resetContextCollapses();
         renderMain();
       }
       rememberProjectSettings();
@@ -4915,6 +4995,197 @@
           <button type="button" class="button" data-action="return-project-settings">${t("Назад к настройкам проекта")}</button>
           <button type="button" class="button primary" data-action="project-direction-editor" autofocus>${icon("plus")}${t("Направление")}</button>
         </div>`);
+    }
+
+    function workbookColumns() {
+      return [
+        ["title", "Название", 36, "wrapped"],
+        ["description", "Описание", 48, "wrapped"],
+        ["comment", "Комментарий", 38, "wrapped"],
+        ["due", "Плановый срок", 22, "date"],
+        ["completedAt", "Выполнено", 22, "date"],
+        ["createdAt", "Создана", 22, "date"],
+        ["status", "Статус", 22],
+        ["direction", "Направление", 24],
+        ["assignee", "Кому поручено", 24],
+        ["statusChangedAt", "В статусе с", 22, "date"],
+        ["clarification", "От кого ждём ответ", 26],
+        ["cancellation", "Причина отмены", 34, "wrapped"],
+        ["number", "№ задачи", 16, "number"],
+        ["parent", "№ основной задачи", 22, "number"]
+      ].map(([key, label, width, kind]) => ({
+        key, label: t(label), width, kind, aliases: [label, ...(translations[label] ?? [])]
+      }));
+    }
+
+    function exportProjectWorkbook() {
+      const project = projectById(projectSettingsSession?.id);
+      if (!project || !projectWorkbook) return;
+      const tasks = data.tasks.filter(task => task.projectId === project.id);
+      const numbers = new Map(tasks.map((task, index) => [task.id, index + 1]));
+      const rows = tasks.map(task => ({
+        title: task.title, description: task.description, comment: task.comment,
+        due: task.due, completedAt: task.completedAt, createdAt: task.createdAt,
+        status: statusLabel(taskStatus(task)), statusChangedAt: task.statusChangedAt,
+        direction: directionById(project.id, task.directionId)?.name,
+        assignee: personLabel(personById(task.personId)),
+        clarification: personLabel(personById(task.clarificationPersonId)),
+        cancellation: task.cancellationReason, number: numbers.get(task.id), parent: numbers.get(task.parentId)
+      }));
+      postDesktop("exportProjectWorkbook", { parts: projectWorkbook.write(workbookColumns(), rows) });
+    }
+
+    function workbookError(message) {
+      const error = dialog.querySelector("[data-project-workbook-error]");
+      error.textContent = message;
+      error.hidden = !message;
+    }
+
+    function readProjectWorkbook() {
+      const session = projectSettingsSession;
+      if (!projectWorkbook || !activeProjectById(session?.id)) return;
+      workbookError("");
+      session.workbookRequest = newId();
+      postDesktop("readProjectWorkbook", { id: session.workbookRequest });
+    }
+
+    function workbookDate(value = "") {
+      const text = value.trim();
+      if (!text) return "";
+      const local = text.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:[ T](\d{2}:\d{2})(?::\d{2})?)?$/);
+      const iso = text.match(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?)?$/);
+      if (!local && !iso) return null;
+      const date = local ? `${local[3]}-${local[2]}-${local[1]}` : iso[1];
+      const time = local ? local[4] : iso[2];
+      if (!validLocalMoment(date + "T" + (time || "00:00"))) return null;
+      return time ? date + "T" + time : date;
+    }
+
+    function validateWorkbookTasks(rows, columns) {
+      const byNumber = new Map();
+      const dateColumns = columns.filter(column => column.kind === "date");
+      const invalid = (row, key) => new Error(t("Проверь столбец «{column}» в строке {row}.", {
+        column: columns.find(column => column.key === key).label, row: row.line
+      }));
+      for (const row of rows) {
+        row.title = row.title?.trim();
+        if (!row.title || row.title.length > taskTitleLimit) throw invalid(row, "title");
+        for (const [key, limit] of [["description", 4000], ["comment", 2000], ["cancellation", 2000]]) {
+          if ((row[key]?.length ?? 0) > limit) throw invalid(row, key);
+        }
+        for (const { key } of dateColumns) {
+          const date = workbookDate(row[key]);
+          if (date === null) throw invalid(row, key);
+          row[key] = date;
+        }
+        row.number = row.number?.trim() ?? "";
+        row.parent = row.parent?.trim() ?? "";
+        if (row.number) {
+          if (byNumber.has(row.number)) throw invalid(row, "number");
+          byNumber.set(row.number, row);
+        }
+      }
+      for (const row of rows) {
+        if (!row.parent) continue;
+        const parent = byNumber.get(row.parent);
+        if (!parent || parent.parent) throw invalid(row, "parent");
+      }
+    }
+
+    function receiveProjectWorkbook(message) {
+      const session = projectSettingsSession;
+      const project = activeProjectById(session?.id);
+      if (!project || !dialog.open || !dialog.querySelector("[data-project-workbook-error]")
+        || !session.workbookRequest || session.workbookRequest !== message.id) return;
+      delete session.workbookRequest;
+      if (message.result === "canceled") return;
+      const columns = workbookColumns();
+      let rows;
+      try {
+        rows = projectWorkbook.read(message.parts, columns);
+      } catch {
+        workbookError(t("Не удалось прочитать файл Excel."));
+        return;
+      }
+      if (!rows?.length) {
+        workbookError(t(rows ? "В файле нет задач для импорта." : "В файле не найден столбец «Название»."));
+        return;
+      }
+      try {
+        validateWorkbookTasks(rows, columns);
+      } catch (error) {
+        workbookError(error.message);
+        return;
+      }
+      rememberProjectSettings();
+      session.workbookRows = rows;
+      formDialog(t("Импорт из Excel"), "import-project-workbook",
+        `<p>${escapeHtml(t("В проект «{project}» будут добавлены задачи ({count}).", {
+          project: project.name, count: localeFormats.number.format(rows.length)
+        }))}</p><p class="settings-hint batch-summary">
+          ${t("Если статус не найден, используется стартовый статус проекта. Несовпавшие направления и исполнители остаются пустыми.")}
+        </p>` + batchSaveError(), t("Импортировать"), project.id);
+      dialog.querySelector('.dialog-footer [data-action="close-dialog"]').dataset.action = "return-project-settings";
+    }
+
+    function workbookNameLookup(items, names) {
+      const normalize = value => value.trim().replace(/\s+/g, " ").normalize("NFC").toLowerCase();
+      const index = new Map();
+      for (const item of items) {
+        for (const label of names(item)) {
+          const name = normalize(label);
+          if (name) index.set(name, !index.has(name) || index.get(name) === item.id ? item.id : "");
+        }
+      }
+      return (value = "") => index.get(normalize(value)) ?? "";
+    }
+
+    function importedWorkbookTasks(project, rows) {
+      const initial = projectTaskDefaults(project).status;
+      const statusId = workbookNameLookup(statusCatalog().items, item => {
+        const label = statuses[item.id];
+        return label ? [item.id, label, ...(translations[label] ?? [])] : [item.name];
+      });
+      const directionId = workbookNameLookup(project.directions, direction => [direction.name]);
+      const personId = workbookNameLookup(data.people, person => [personLabel(person), [person.first, person.last].filter(Boolean).join(" ")]);
+      const createdAt = localMoment();
+      const byNumber = new Map();
+      const tasks = rows.map(row => {
+        const matched = statusId(row.status);
+        const status = row.completedAt ? "done" : matched && matched !== "done" ? matched : initial;
+        const task = createTask(row.title, {
+          projectId: project.id, description: row.description, due: row.due, createdAt: row.createdAt || createdAt,
+          personId: personId(row.assignee), directionId: directionId(row.direction), status
+        });
+        task.comment = row.comment ?? "";
+        task.completedAt = row.completedAt;
+        task.statusChangedAt = row.statusChangedAt || row.completedAt || task.createdAt;
+        task.cancellationReason = status === "canceled" ? row.cancellation ?? "" : "";
+        task.clarificationPersonId = status === "clarifying" ? personId(row.clarification) : "";
+        if (row.number) byNumber.set(row.number, task);
+        return task;
+      });
+      rows.forEach((row, index) => {
+        if (!row.parent) return;
+        const parent = byNumber.get(row.parent);
+        tasks[index].parentId = parent.id;
+        tasks[index].directionId = parent.directionId;
+      });
+      return tasks;
+    }
+
+    function importProjectWorkbook(form) {
+      const project = activeProjectById(form.dataset.id);
+      const rows = projectSettingsSession?.workbookRows;
+      if (!project || projectSettingsSession?.id !== project.id || !rows) return;
+      const imported = importedWorkbookTasks(project, rows);
+      if (!saveTaskBatch(form, [...data.tasks, ...imported])) return;
+      delete projectSettingsSession.workbookRows;
+      dialog.close();
+      renderSidebar();
+      renderMain();
+      main.querySelector('[data-action="project-settings"]')?.focus({ preventScroll: true });
+      showToast(t("Задачи импортированы ({count})", { count: localeFormats.number.format(imported.length) }));
     }
 
     function countOpenProjectTasks(projectId) {
@@ -5720,6 +5991,10 @@
           const bytes = Uint8Array.from(atob(message.data), character => character.charCodeAt(0));
           void readProjectIcon(new Blob([bytes]), form);
         }
+      } else if (message.type === "projectWorkbookRead") {
+        receiveProjectWorkbook(message);
+      } else if (message.type === "projectWorkbookExport") {
+        if (message.result !== "canceled") showToast(t(message.result === "saved" ? "Файл Excel сохранён" : "Не удалось сохранить файл Excel."));
       } else if (message.type === "attachmentsAdded") {
         const task = taskById(message.taskId);
         if (task && Array.isArray(message.files) && message.files.every(validAttachment)
@@ -6035,6 +6310,8 @@
           break;
         case "project-save-view": saveProjectView(true); break;
         case "project-clear-view": saveProjectView(false); break;
+        case "export-project-workbook": exportProjectWorkbook(); break;
+        case "read-project-workbook": readProjectWorkbook(); break;
         case "new-direction":
           closeContextMenu(true);
           openDirectionForm();
@@ -6146,10 +6423,7 @@
         setView(view);
         sidebar.querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
       } else if (filter) {
-        if (ui.filter !== filter) clearBulkSelection();
-        ui.filter = filter;
-        resetContextCollapses();
-        renderMain();
+        changeTaskFilters({ filter });
         main.querySelector('[aria-pressed="true"][data-filter]')?.focus();
       } else if (sortColumn) {
         sortTable(button);
@@ -6227,7 +6501,7 @@
         const layout = tableLayout();
         if (tableDensity === layout.density) return;
         const scrollTop = contextMenu.scrollTop;
-        setTableLayout(tableColumn ?? "density", tableColumn ? !layout[tableColumn] : tableDensity);
+        if (!setTableLayout(tableColumn ?? "density", tableColumn ? !layout[tableColumn] : tableDensity)) return;
         const focus = tableColumn ? `[data-table-column="${tableColumn}"]` : `[data-table-density="${tableDensity}"]`;
         openTableMenu(focus, scrollTop);
         return;
@@ -6333,16 +6607,12 @@
       } else if (control.form?.dataset.form === "reminder-rule") {
         updateReminderEditor(control.form);
       } else if (control.dataset.control) {
-        clearBulkSelection();
-        resetContextCollapses();
-        if (control.dataset.control === "person") ui.person = control.value ? control.value.slice("person:".length) : null;
-        if (control.dataset.control === "direction") ui.direction = control.value ? JSON.parse(control.value) : null;
-        if (control.dataset.control === "status") {
-          ui.status = control.value;
-          if (["done", "canceled"].includes(ui.status)) ui.historyOpen = true;
-        }
-        renderMain();
-        main.querySelector('[data-control="' + control.dataset.control + '"]')?.focus({ preventScroll: true });
+        const name = control.dataset.control;
+        let value = control.value;
+        if (name === "person") value = value ? value.slice("person:".length) : null;
+        else if (name === "direction") value = value ? JSON.parse(value) : null;
+        changeTaskFilters({ [name]: value });
+        main.querySelector(`[data-control="${name}"]`)?.focus({ preventScroll: true });
       }
     });
 
@@ -6620,6 +6890,9 @@
           break;
         case "project-settings":
           saveProjectConfiguration(form);
+          break;
+        case "import-project-workbook":
+          importProjectWorkbook(form);
           break;
         case "reminder-rule":
           saveReminderRule(form, fields);
