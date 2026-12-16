@@ -2,7 +2,7 @@
 
 A desktop checklist for Windows and macOS. See what's overdue across your projects, plan upcoming work, and follow up on delegated tasks. Checklist stores tasks and attachments on your device.
 
-[Download for Windows x64](../../releases/latest) · [Download for macOS Apple Silicon](../../releases/tag/v1.0.33)
+[Download for Windows x64](../../releases/latest) · [Download for macOS Apple Silicon](../../releases/tag/v1.0.35)
 
 ![Overview with deadline counts, a project breakdown, and overdue tasks sorted by delay in the Graphite theme](docs/screenshots/overview.png)
 
@@ -16,7 +16,7 @@ When updating, choose **Exit** from the tray menu before starting the new build.
 
 ### macOS Apple Silicon (macOS 13 or later)
 
-1. Download `Checklist-1.0.33-macOS-arm64.zip` from the [1.0.33 release](../../releases/tag/v1.0.33) and extract it with Finder.
+1. Download `Checklist-1.0.35-macOS-arm64.zip` from the [1.0.35 release](../../releases/tag/v1.0.35) and extract it with Finder.
 2. If you already have Checklist open, quit it with **⌘Q**.
 3. Move `Checklist.app` to **Applications**. When updating, choose **Replace** if Finder asks.
 4. Open Checklist from **Applications**.
@@ -34,6 +34,8 @@ Checklist keeps your tasks and settings in `~/Library/Application Support/Checkl
 
 - **Overview.** See what's overdue, due today, due in the next seven days, or missing a due date. Switch between all, personal, and delegated tasks. Check the longest delay by project and open a task card or jump to its project row.
 - **Projects and workstreams.** See project progress, expand subtasks in place, and work across projects in **My tasks**, **Delegated tasks**, or **Paused tasks**. Save combinations of filters you use often.
+- **Project tables.** Each project remembers deadline, status, assignee and workstream filters, visible columns and row density. Sort active and closed tasks separately. Click a column header a third time to reset its sort order.
+- **Excel transfer.** In the source project's settings, export tasks to an Excel workbook. In the destination project's settings, import the `.xlsx` file and confirm the task count. Tasks keep their descriptions, comments, dates and subtask links. Unknown statuses use the project's starting status. Unmatched assignees and workstreams stay blank. Use a ZIP backup to include attachments.
 - **Project archive.** Archive projects when all tasks and subtasks are closed. Open their tasks and activity from **Archive**, restore them to active lists, or find them by name in the global search.
 - **Deadlines and task details.** Track planned and actual completion dates, assign work from your contact list, and use custom statuses and colors. Add descriptions, comments, and attachments, then review changes in **Activity**. Delete, Cancel, and Save stay visible at the bottom of the card on every tab.
 - **Reminders.** Set one-time or recurring reminders for a date or around a deadline. Set shared defaults or separate rules for each project. Open the task from the reminder center or snooze a pop-up. Windows shows unread reminders in the system tray.
